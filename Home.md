@@ -2,4 +2,4 @@ Welcome to the carrier wiki!
 
 ### Running CI
 
-* [self-hosted-action-runners]
+* [About self-hosted action runners](../self-hosted-action-runners)
