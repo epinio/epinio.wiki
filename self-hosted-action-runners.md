@@ -9,4 +9,4 @@
 * Add current user to `docker` group by editing `/etc/group` and re-login
 * Add `~/go/bin` to PATH
 * Install `kubectl` to ~/bin (there's no recent kubectl for SLE, download a binary :-/ )
-* Install and run [github action runner](https://github.com/epinio/settings/actions)
+* Install and run [github action runner](https://github.com/epinio/epinio/settings/actions)
