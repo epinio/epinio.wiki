@@ -33,4 +33,4 @@ Aspects to test: (these are not the plans, just the notes of different things to
 
 
 
-To be continued, feel free to add
+To be continued (I ran out of time), feel free to add
