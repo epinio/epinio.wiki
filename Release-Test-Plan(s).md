@@ -11,15 +11,16 @@ Aspects to test: (these are not the plans, just the notes of different things to
 - - [ ] RKE
 - - [ ] Rancher Desktop (which is k3s)
 - - [ ] Minikube
-- - [ ] K3d (TODO: Since this is what is used for developer work, does it make sense to list here?)
-- Two step installation process
+- - [ ] K3d (already well tested through CI)
+- Two step installation process (epinio install-traefik, put IP in DNS, epinio install)
+- Installation with --loadbalancer-ip (if added to beta), instead of two step install where possible
 
 *Languages to explicitly test*
 - [ ] Java (via source, not JAR)
 - [ ] Javascript 
 - - [ ] Node
 - - [ ] Webpack
-- [ ] Python
+- [ ] Python (might require custom builder image: https://github.com/epinio/epinio/blob/ee274aa256bb4403f0579be818a4ba14d4e30f2b/docs/custom-python-builder.md)
 - [ ] php
 - [ ] Nginx
 
@@ -30,8 +31,20 @@ Aspects to test: (these are not the plans, just the notes of different things to
 - Create with services
 - Add service to application without instances
 - Add environment variables to application without instances
-- 
 
 
 
 To be continued (I ran out of time), feel free to add
+
+** Matrix **
+
+We can keep the test matrix smaller by not testing languages and services on all platforms. If a language feature works on one platform, it should work on all others. If not it's most likely a bug in the language's buildpack.
+
+So we could test the developer workflows on pairs like this:
+
+- - [ ] Amazon EKS, Java 
+- - [ ] Azure AKS, Javascript
+- - [ ] Google GKE, Golang
+- - [ ] RKE, Nginx, 
+- - [ ] Rancher Desktop (which is k3s), php
+- - [ ] Minikube, python with self-built custom builder
