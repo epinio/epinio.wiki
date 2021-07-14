@@ -1,4 +1,4 @@
-*Draft*
+# Draft
 
 Aspects to test: (these are not the plans, just the notes of different things to make sure are covered in the plans)
 
@@ -36,7 +36,7 @@ Aspects to test: (these are not the plans, just the notes of different things to
 
 To be continued (I ran out of time), feel free to add
 
-** Matrix **
+* Matrix *
 
 We can keep the test matrix smaller by not testing languages and services on all platforms. If a language feature works on one platform, it should work on all others. If not it's most likely a bug in the language's buildpack.
 
