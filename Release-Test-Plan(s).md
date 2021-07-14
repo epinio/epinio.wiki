@@ -10,6 +10,7 @@ Aspects to test: (these are not the plans, just the notes of different things to
 - Installation process on Rancher K8s distros:
 - - [ ] RKE
 - - [ ] Rancher Desktop (which is k3s)
+- - [ ] Minikube
 - - [ ] K3d (TODO: Since this is what is used for developer work, does it make sense to list here?)
 - Two step installation process
 
