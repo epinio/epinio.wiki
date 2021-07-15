@@ -42,9 +42,9 @@ We can keep the test matrix smaller by not testing languages and services on all
 
 So we could test the developer workflows on pairs like this:
 
-- - [ ] Amazon EKS, Java, buildpack environment variables
+- - [ ] Amazon EKS, two step install, Java, buildpack environment variables
 - - [ ] Azure AKS, Javascript, custom service
 - - [ ] Google GKE, Golang
-- - [ ] RKE, Nginx, 
+- - [ ] RKE, specified IP, Nginx, 
 - - [ ] Rancher Desktop (which is k3s), php, mysql from minibroker
 - - [ ] Minikube, python with self-built custom builder
