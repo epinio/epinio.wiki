@@ -1,4 +1,4 @@
-Welcome to the carrier wiki!
+Welcome to the Epinio wiki!
 
 ### Running CI
 
