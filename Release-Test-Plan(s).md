@@ -1,6 +1,19 @@
 # Draft
 
-Aspects to test: (these are not the plans, just the notes of different things to make sure are covered in the plans)
+## Test Scenarios
+
+| Name            | Client Platform       | Server Platform             | Install Test                   | Install Options           | Push Test | Push Options        |
+| --------------- | --------------------- | --------------------------- | ------------------------------ | ------------------------- | --------- | ------------------- |
+|                 | _Github Actions Runner_ | _Kubernetes Cluster Provider_ | _Operator_                       |                  | _Developer_
+| tag1            | Linux                 | K3d                         | Configfile Flag                | Magic DNS                 | PHP App   | Create, then push   |
+| tag2            | Linux                 | Rancher                     | Split Install for Traefik      | Magic DNS                 | Node App  | Zero Instances      |
+| tag3            | Windows               | Azure                       | Split Install for Cert Manager | Private CA, Custom Domain | Java App  | Create with Service |
+| RailsAppWithEnv | Macos                 | AWS                         | Loadbalancer IP Flag           | Custom Domain             | Rails App | Env Vars            |
+
+
+## Aspects to test
+
+These are not the plans, just the notes of different things to make sure are covered in the plans.
 
 *Installation*
 - Installation process on multiple CSPs:
@@ -36,7 +49,7 @@ Aspects to test: (these are not the plans, just the notes of different things to
 
 To be continued (I ran out of time), feel free to add
 
-## Matrix
+## Notes on Matrix
 
 We can keep the test matrix smaller by not testing languages and services on all platforms. If a language feature works on one platform, it should work on all others. If not it's most likely a bug in the language's buildpack.
 
