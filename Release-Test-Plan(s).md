@@ -5,9 +5,9 @@
 | Name            | Client Platform       | Server Platform             | Install Test                   | Install Options           | Push Test | Push Options        |
 | --------------- | --------------------- | --------------------------- | ------------------------------ | ------------------------- | --------- | ------------------- |
 |                 | _Github Actions Runner_ | _Kubernetes Cluster Provider_ | _Operator_                       |                  | _Developer_
-| tag1            | Linux                 | K3d                         | Configfile Flag                | Magic DNS                 | PHP App   | Create, then push   |
-| tag2            | Linux                 | Rancher                     | Split Install for Traefik      | Magic DNS                 | Node App  | Zero Instances      |
-| tag3            | Windows               | Azure                       | Split Install for Cert Manager | Private CA, Custom Domain | Java App  | Create with Service |
+| ConfigFile            | Linux                 | K3d                         | Configfile Flag                | Magic DNS                 | PHP App   | Create, then push   |
+| SplitTraefik            | Linux                 | Rancher                     | Split Install for Traefik      | Magic DNS                 | Node App  | Zero Instances      |
+| JavaAppWithService            | Windows               | Azure                       | Split Install for Cert Manager | Private CA, Custom Domain | Java App  | Create with Service |
 | RailsAppWithEnv | Macos                 | AWS                         | Loadbalancer IP Flag           | Custom Domain             | Rails App | Env Vars            |
 
 
