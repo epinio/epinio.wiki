@@ -1,15 +1,16 @@
-# Draft
+# Test Scenarios
 
-## Test Scenarios
+The acceptance test "install" suite is used to test installation in different scenarios:  
 
 | Name            | Client Platform       | Server Platform             | Install Test                   | Install Options           | Push Test | Push Options        |
 | --------------- | --------------------- | --------------------------- | ------------------------------ | ------------------------- | --------- | ------------------- |
 |                 | _Github Actions Runner_ | _Kubernetes Cluster Provider_ | _Operator_                       |                  | _Developer_
-| ConfigFile            | Linux                 | K3d                         | Configfile Flag                | Magic DNS                 | PHP App   | Create, then push   |
-| SplitTraefik            | Linux                 | Rancher                     | Split Install for Traefik      | Custom Domain                 | Node App  | Zero Instances      |
-| JavaAppWithService            | Windows               | Azure                       | Split Install for Cert Manager | Private CA | Java App  | Create with Service |
-| RailsAppWithEnv | Macos                 | AWS                         | Loadbalancer IP Flag           | Custom Domain             | Rails App | Env Vars            |
+| Scenario1            | Linux                 | K3d                         | Configfile Flag                | Magic DNS                 | Sample App   | Create, then push   |
+| Scenario2            | Linux                 | Rancher                     | Split Install for Traefik      | Custom Domain                 | Sample App  | Zero Instances      |
+| Scenario3            | Windows               | Azure                       | Split Install for Cert Manager | Private CA | Sample App  | Create with Service |
+| Scenario4 | Macos                 | AWS                         | Loadbalancer IP Flag           | Custom Domain             | Sample App | Env Vars            |
 
+# Draft
 
 ## Aspects to test
 
@@ -61,3 +62,5 @@ So we could test the developer workflows on pairs like this:
 - - [ ] RKE, specified IP, Nginx, 
 - - [ ] Rancher Desktop (which is k3s), php, mysql from minibroker
 - - [ ] Minikube, python with self-built custom builder
+
+This is implemented by the [test scenarios](#test-scenarios).
