@@ -6,9 +6,9 @@ The acceptance test "install" suite is used to test installation in different sc
 | --------------- | --------------------- | --------------------------- | ------------------------------ | ------------------------- | --------- | ------------------- |
 |                 | _Github Actions Runner_ | _Kubernetes Cluster Provider_ | _Operator_                       |                  | _Developer_
 | Scenario1            | Linux                 | K3d                         | Configfile Flag                | Magic DNS                 | Sample App   | Create, then push   |
-| Scenario2            | Linux                 | Rancher                     | Split Install for Traefik      | Custom Domain                 | Sample App  | Zero Instances      |
+| Scenario2            | Linux                 | GKE                     | Split Install for Traefik, Loadbalancer IP Flag      | Custom Domain                 | Sample App  | Zero Instances      |
 | Scenario3            | Windows               | Azure                       | Split Install for Cert Manager | Private CA | Sample App  | Create with Service |
-| Scenario4 | Macos                 | AWS                         | Loadbalancer IP Flag           | Custom Domain             | Sample App | Env Vars            |
+| Scenario4 | Macos                 | AWS                         | Split Install for Traefik, DNS CNAMEs          | Custom Domain             | Sample App | Env Vars            |
 
 # Draft
 
