@@ -5,10 +5,10 @@ The acceptance test "install" suite is used to test installation in different sc
 | Name            | Client Platform       | Server Platform             | Install Test                   | Install Options           | Push Test | Push Options        |
 | --------------- | --------------------- | --------------------------- | ------------------------------ | ------------------------- | --------- | ------------------- |
 |                 | _Github Actions Runner_ | _Kubernetes Cluster Provider_ | _Operator_                       |                  | _Developer_
-| ✅ Scenario1            | Linux                 | K3d                         | Configfile Flag                | Magic DNS                 | Sample App   | Create, then push   |
+| ✅ [Scenario1](https://github.com/epinio/epinio/actions/workflows/main.yml?query=event%3Aschedule)            | Linux                 | [K3d](https://github.com/epinio/epinio/blob/main/acceptance/install/config_test.go)                         | Configfile Flag                | Magic DNS                 | Sample App   | Create, then push   |
 | ⚠️Scenario2            | Linux                 | GKE                     | Split Install for Traefik, Loadbalancer IP Flag      | Custom Domain                 | Sample App  | Zero Instances      |
-| ✅Scenario3            | Windows               | Azure                       | Split Install for Cert Manager | Private CA | Sample App  | Create with Service |
-| ✅ Scenario4 | Macos                 | AWS                         | Split Install for Traefik, DNS CNAMEs          | Custom Domain             | Sample App | Env Vars            |
+| ✅[Scenario3](https://github.com/epinio/epinio/actions/workflows/aks.yml)            | Windows               | [Azure](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario3_test.go)                       | Split Install for Cert Manager | Private CA | Sample App  | Create with Service |
+| ✅ [Scenario4](https://github.com/epinio/epinio/actions/workflows/eks.yml) | Macos                 | [AWS](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario4_test.go)                         | Split Install for Traefik, DNS CNAMEs          | Custom Domain             | Sample App | Env Vars            |
 | ⚠️Scenario5 | Mac and/or Windows                 | Rancher Desktop                         | ?          |         ?     | Sample App | ?            |
 | ⚠️Scenario6 | ?                 | RKE                         | ?          |         ?     | Sample App | ?            |
 # Draft
