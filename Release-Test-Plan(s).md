@@ -9,8 +9,10 @@ The acceptance test "install" suite is used to test installation in different sc
 | ⚠️Scenario2            | Linux                 | GKE                     | Split Install for Traefik, Loadbalancer IP Flag, Letsencrypt Prod      | Custom Domain                 | Sample App  | Zero Instances      |
 | ✅[Scenario3](https://github.com/epinio/epinio/actions/workflows/aks.yml)            | Windows               | [Azure](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario3_test.go)                       | Split Install for Cert Manager | Private CA | Sample App  | Create with Service |
 | ✅ [Scenario4](https://github.com/epinio/epinio/actions/workflows/eks.yml) | Macos                 | [AWS](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario4_test.go)                         | Split Install for Traefik, DNS CNAMEs          | Custom Domain             | Sample App | Env Vars            |
-| ⚠️Scenario5 | Mac and/or Windows                 | Rancher Desktop                         | ?          |         ?     | Sample App | ?            |
-| ⚠️Scenario6 | ?                 | RKE                         | ?          |         ?     | Sample App | ?            |
+| ✅[Scenario5](https://github.com/epinio/epinio/actions/workflows/aks-scenrio5.yml)            | Windows               | [Azure](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario5_test.go)                       | Split Install for Ingress | Letsencrypt Production | Sample App  |  |
+| ⚠️Scenario6 | Mac and/or Windows                 | Rancher Desktop                         | ?          |         ?     | Sample App | ?            |
+| ⚠️Scenario7 | ?                 | RKE                         | ?          |         ?     | Sample App | ?            |
+
 # Draft
 
 ## Aspects to test
