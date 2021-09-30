@@ -13,6 +13,11 @@ The acceptance test "install" suite is used to test installation in different sc
 | ⚠️Scenario6 | Mac and/or Windows                 | Rancher Desktop                         | ?          |         ?     | Sample App | ?            |
 | ⚠️Scenario7 | ?                 | RKE                         | ?          |         ?     | Sample App | ?            |
 
+
+### Manual tests
+
+- Automation of installing and running Epinio on Rancher Desktop is not possible at the moment. So we should each (minor) release install Epinio once on Rancher Desktop and push the sample app.
+
 # Draft
 
 ## Aspects to test
@@ -48,6 +53,7 @@ These are not the plans, just the notes of different things to make sure are cov
 - Create with services
 - Add service to application without instances
 - Add environment variables to application without instances
+
 
 
 
