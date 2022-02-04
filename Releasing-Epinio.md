@@ -21,5 +21,5 @@ If the installer binary changed:
 
 Build container image with assets for the epinio-installer helm chart:
 
-* [ ] Dockerfile needs modification if not using epinio-installer-noassets:latest
+* [ ] Dockerfile needs modification if not using `epinio-installer-noassets:latest`
 * [ ] manually trigger installer's image build in helm chart repo
