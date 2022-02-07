@@ -10,6 +10,7 @@ Now release both `epinio/helm-charts`
 * [ ] check that `version:` keys are incremented, manually change for major/minor releases
 * [ ] check that `epinioChart:` in `chart/epinio-installer/values.yaml` is correct
 * [ ] wait for chart CI to finish
+* [ ] merge the PR
 * [ ] manually trigger chart release
 
 # How to use a new Installer
