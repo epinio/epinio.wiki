@@ -2,7 +2,7 @@
 
 First release `epinio/epinio`
 * [ ] check CI is green in `epinio/epinio`
-* [ ] push version tag (`vX.X.X`)
+* [ ] Select the Draft release [here](https://github.com/epinio/epinio/releases), edit it to publish
 * [ ] wait for release, then edit/check release notes on Github
 
 Now release both `epinio/helm-charts`
