@@ -38,3 +38,5 @@ After the `helm-chart` action the [bump-homebrew-formula-action](https://github.
 
 ### Docs
 
+The `epinio/docs` is updated automatically with the [updatecli](https://github.com/epinio/docs/blob/main/.github/workflows/updatecli.yml) workflow, triggered by a cron. This will use `updatecli` to check the latest version and eventually open a PR with it (see [installation](https://github.com/epinio/docs/blob/main/updatecli/updatecli.d/installation.yaml)).
+
