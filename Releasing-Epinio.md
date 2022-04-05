@@ -21,7 +21,7 @@ Since the Homebrew Formula needs to be pushed to the [epinio/homebrew-tap](https
 
 ### Helm charts
 
-
+**Tools:** [chart-releaser](https://github.com/helm/chart-releaser)
 
 After the `goreleaser` action is done, the [repository-dispatch](https://github.com/peter-evans/repository-dispatch) will take place. Also this action needs a Github token to dispatch this event (see [token](https://github.com/peter-evans/repository-dispatch#token)) and a PAT stored in the `CHART_REPO_ACCESS_TOKEN` environment variable is used.  
 
