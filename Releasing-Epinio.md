@@ -28,6 +28,8 @@ After the `goreleaser` action is done, the [repository-dispatch](https://github.
 This action will trigger the [updatecli](https://github.com/epinio/helm-charts/blob/main/.github/workflows/updatecli.yml) workflow in the `epinio/helm-charts` repository, with the `epinio-release` event, containing the TAG of the release.  
 This will use `updatecli` to open a PR with the update of the Epinio version in the Chart.yaml (see [updatecli.d/epinio.yaml](https://github.com/epinio/helm-charts/blob/main/updatecli/updatecli.d/epinio.yaml)).
 
+After merging the PR then the [release](https://github.com/epinio/helm-charts/blob/main/.github/workflows/release.yml) workflow can be manually triggered. This will use the [chart-releaser-action](https://github.com/helm/chart-releaser-action) to publish the just updated Helm chart.
+
 
 ### Homebrew Core
 
