@@ -6,7 +6,7 @@ Most of the process is automated with different tools but it still needs some ma
 
 **Tools:** [releasedrafter](https://github.com/release-drafter/release-drafter)
 
-Every push on the main branch will trigger the [release-drafter](https://github.com/epinio/epinio/blob/main/.github/workflows/release-drafter.yml) workflow. It will prepare a release draft, containing a changelog with all the merged PRs not released yet.
+Every push on the main branch will trigger the [release-drafter](https://github.com/epinio/epinio/blob/main/.github/workflows/release-drafter.yml) workflow. This will create/updated a release draft with the changelog of all the merged PRs not released yet.
 
 ## Release
 
