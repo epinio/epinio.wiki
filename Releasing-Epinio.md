@@ -33,7 +33,7 @@ After merging the PR, the [release](https://github.com/epinio/helm-charts/blob/m
 
 ### Homebrew Core
 
-After the `helm-chart` action the [bump-homebrew-formula-action](https://github.com/mislav/bump-homebrew-formula-action) will run. This action will open a PR in the [Homebrew/homebrew-core](https://github.com/Homebrew/homebrew-core) repository, updating the version of the Formula with the latest. Also this action will need a `Personal Access Token`, and the same `COMMITTER_TOKEN` is used.
+After the `helm-chart` action the [bump-homebrew-formula-action](https://github.com/mislav/bump-homebrew-formula-action) will run. This action will open a PR in the [Homebrew/homebrew-core](https://github.com/Homebrew/homebrew-core) repository, updating the version of the Formula with the latest Epinio version. Also this action will need a `Personal Access Token`, and the same `COMMITTER_TOKEN` is used.
 
 
 ### Docs
