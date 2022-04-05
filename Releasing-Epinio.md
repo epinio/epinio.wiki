@@ -1,13 +1,37 @@
-# How to Release Epinio
+# Releasing Epinio
 
-First release `epinio/epinio`
-* [ ] check CI is green in `epinio/epinio`
-* [ ] Edit the Draft release listed [here](https://github.com/epinio/epinio/releases), then push on "Publish release"
-* [ ] wait for release, then edit/check release notes on Github
+Most of the process is automated with different tools but it still needs some manual triggers to continue.
 
-Now release both `epinio/helm-charts`
-* [ ] look for updatecli PR, created by `epinio/epinio` release
-* [ ] check that `version:` keys are incremented, manually change for major/minor releases
-* [ ] wait for chart CI to finish
-* [ ] merge the PR
-* [ ] manually trigger chart release
+## Draft Release
+
+**Tools:** [releasedrafter](https://github.com/release-drafter/release-drafter)
+
+Every push on the main branch will trigger the [release-drafter](https://github.com/epinio/epinio/blob/main/.github/workflows/release-drafter.yml) workflow. It will prepare a release draft, containing a changelog with all the merged PRs not released yet.
+
+## Release
+
+**Tools:** [goreleaser](https://goreleaser.com/), [updatecli](https://www.updatecli.io/)
+
+The [release](https://github.com/epinio/epinio/blob/main/.github/workflows/release.yml) workflow is triggered by the publishing of a new release.  
+
+The [goreleaser action](https://github.com/goreleaser/goreleaser-action) will prepare the assets specified in the [.goreleaser.yml](https://github.com/epinio/epinio/blob/main/.goreleaser.yml) file, such as the binaries, docker images and the Homebrew Formula.
+
+Since the Homebrew Formula needs to be pushed to the [epinio/homebrew-tap](https://github.com/epinio/homebrew-tap), and the `GITHUB_TOKEN` is limited to the current repository (see [limitation](https://github.com/goreleaser/goreleaser-action#limitation)), a [Personal Access Token](https://help.github.com/articles/creating-a-personal-access-token-for-the-command-line/) with the `repo` permission is used. It is stored in the secrets `COMMITTER_TOKEN` environment variable. You can check the previous link to see how to generate one.
+
+### Helm charts
+
+
+
+After the `goreleaser` action is done, the [repository-dispatch](https://github.com/peter-evans/repository-dispatch) will take place. Also this action needs a Github token to dispatch this event (see [token](https://github.com/peter-evans/repository-dispatch#token)) and a PAT stored in the `CHART_REPO_ACCESS_TOKEN` environment variable is used.  
+
+This action will trigger the [updatecli](https://github.com/epinio/helm-charts/blob/main/.github/workflows/updatecli.yml) workflow in the `epinio/helm-charts` repository, with the `epinio-release` event, containing the TAG of the release.  
+This will use `updatecli` to open a PR with the update of the Epinio version in the Chart.yaml (see [updatecli.d/epinio.yaml](https://github.com/epinio/helm-charts/blob/main/updatecli/updatecli.d/epinio.yaml)).
+
+
+### Homebrew Core
+
+After the `helm-chart` action the [bump-homebrew-formula-action](https://github.com/mislav/bump-homebrew-formula-action) will run. This action will open a PR in the [Homebrew/homebrew-core](https://github.com/Homebrew/homebrew-core) repository, updating the version of the Formula with the latest. Also this action will need a PAT, and the same `COMMITTER_TOKEN` is used.
+
+
+### Docs
+
