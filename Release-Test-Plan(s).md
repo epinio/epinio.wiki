@@ -8,7 +8,7 @@ The acceptance test "install" suite is used to test installation in different sc
 | ✅[Config_test](https://github.com/epinio/epinio/actions/workflows/main.yml?query=event%3Aschedule)            | Linux                 | epinio-linux-amd64|[K3d](https://github.com/epinio/epinio/blob/main/acceptance/install/config_test.go)                         | Configfile Flag                | Magic DNS                 | Sample App   | Create, then push   |
 | ✅[Scenario1](https://github.com/epinio/epinio/actions/workflows/gke-basic.yml)            | Linux                 | epinio-linux-amd64|[GKE](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario1_test.go)                     | - | Default epinio CA </br> Custom DNS      | Sample App  | Zero Instances      |
 | ✅[Scenario2](https://github.com/epinio/epinio/actions/workflows/gke.yml)            | Linux                 | epinio-linux-amd64|[GKE](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario2_test.go)                     | Split Install for Cert Manager | Letsencrypt Staging CA <br/> Custom DNS      | Sample App  | Zero Instances      |
-| ✅[Scenario3](https://github.com/epinio/epinio/actions/workflows/rke.yml)            | self-hosted linux               |epinio-linux-amd64|[RKE](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario3_test.go)                       | MetalLb <br/> Split Install for Cert Manager | Private CA <br/> External Registry </br> Magic DNS | Sample App  | Create with Service + External Registry (docker hub)|
+| ✅[Scenario3](https://github.com/epinio/epinio/actions/workflows/rke.yml)            | self-hosted linux               |epinio-linux-amd64|[RKE](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario3_test.go)                       | MetalLb <br/> Split Install for Cert Manager | Private CA <br/> External Registry </br> Magic DNS | Sample App  | Create with Configuration + External Registry (docker hub)|
 | ✅[Scenario4](https://github.com/epinio/epinio/actions/workflows/eks.yml) |MacOS (Intel x86_64)|epinio-darwin-amd64|[EKS](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario4_test.go)                         | Nginx ingress | Default epinio CA <br/> Custom DNS <br/> S3 storage | Sample App | Env Vars            |
 | ✅[Scenario5](https://github.com/epinio/epinio/actions/workflows/aks.yml)            |Windows (Intel x86_64)|epinio-windows-amd64.exe|[AKS](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario5_test.go)                       | Split Install for Cert Manager | Letsencrypt Staging CA <br/> Custom DNS | Sample App  | - |
 | ✅[Scenario6](https://github.com/epinio/epinio/actions/workflows/aks-basic.yml)            |Windows (Intel x86_64)|epinio-windows-amd64.exe|[AKS](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario6_test.go)                       | - | Default epinio CA <br/> Custom DNS | Sample App  | - |
@@ -52,8 +52,8 @@ These are not the plans, just the notes of different things to make sure are cov
 
 - Push without create 
 - Create then push
-- Create with services
-- Add service to application without instances
+- Create with configuration
+- Add configuration to application without instances
 - Add environment variables to application without instances
 
 
@@ -68,7 +68,7 @@ We can keep the test matrix smaller by not testing languages and services on all
 So we could test the developer workflows on pairs like this:
 
 - - [ ] Amazon EKS, two step install, Java, buildpack environment variables
-- - [ ] Azure AKS, Javascript, custom service
+- - [ ] Azure AKS, Javascript, custom configuration
 - - [ ] Google GKE, Golang
 - - [ ] RKE, specified IP, Nginx, 
 - - [ ] Rancher Desktop (which is k3s), php, mysql from minibroker
