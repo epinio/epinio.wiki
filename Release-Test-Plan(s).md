@@ -14,7 +14,7 @@ The acceptance test "install" suite is used to test installation in different sc
 | ✅[Scenario6](https://github.com/epinio/epinio/actions/workflows/aks-basic.yml)            |Windows (Intel x86_64)|epinio-windows-amd64.exe|[AKS](https://github.com/epinio/epinio/blob/main/acceptance/install/scenario6_test.go)                       | - | Default epinio CA <br/> Custom DNS | Sample App  | - |
 | ⚠️Scenario7 | Mac and/or Windows and/or Linux | Rancher Desktop                         | ?          |         ?     | Sample App | ?            |
 
-
+#### Note: perhaps we could discuss auto-trigger of this tests as a condition to release. Open ticket for discussion [here](https://github.com/epinio/epinio/issues/1602)
 
 ### Manual tests
 
