@@ -43,7 +43,7 @@ The `epinio/docs` is updated automatically with the [updatecli](https://github.c
 If something goes wrong, you can still run the updatecli locally
 
 Requirements
-* [Updatecli](https://github.com/epinio/docs/blob/main/updatecli/updatecli.d/installation.yaml)
+* [Updatecli](https://www.updatecli.io/docs/prologue/installation/)
 * [NodeJS](https://nodejs.org/en/download/)
 
 ```
