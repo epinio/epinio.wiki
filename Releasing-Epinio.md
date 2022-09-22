@@ -38,5 +38,20 @@ After the `helm-chart` action the [bump-homebrew-formula-action](https://github.
 
 ### Docs
 
-The `epinio/docs` is updated automatically with the [updatecli](https://github.com/epinio/docs/blob/main/.github/workflows/updatecli.yml) workflow, triggered by a `cronjob`. This will use `updatecli` to check the latest version and eventually open a PR with it (see [installation](https://github.com/epinio/docs/blob/main/updatecli/updatecli.d/installation.yaml)).
+The `epinio/docs` is updated automatically with the [updatecli](https://github.com/epinio/docs/blob/main/.github/workflows/updatecli.yml) workflow, triggered by a release event and/or `cronjob`. This will use `updatecli` to check the latest version and eventually open a PR with it (see [installation](https://github.com/epinio/docs/blob/main/updatecli/updatecli.d/installation.yaml)).
+
+If something goes wrong, you can still run the updatecli locally
+
+Requirements
+* [Updatecli](https://github.com/epinio/docs/blob/main/updatecli/updatecli.d/installation.yaml)
+* [NodeJS](https://nodejs.org/en/download/)
+
+```
+export UPDATECLI_GITHUB_TOKEN=<your_github_token>
+export UPDATECLI_GITHUB_ACTOR=<your_username>
+# Go to doc directory
+cd docs 
+# Run Updatecli
+updatecli apply --config updatecli/updatecli.d
+```
 
