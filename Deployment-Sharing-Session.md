@@ -24,7 +24,25 @@ We decided to pick https://github.com/SUSE/geekos-backend as it's a Rails applic
 
 Deploying a Mongodb instance was a breeze even thought we deploy the latest version of Mongo instead of the one specified in Geekos requirements.
 
-<working in progress>
+Trying to push the code of the geekos-backend it failed for a missing configuration key:
+
+```
+Figaro::MissingKeys: Missing required configuration keys: ["geekos_mongodb_server"] 
+```
+
+We tried to push again the application specifying the environment variable as the internal MongoDB service host
+
+```
+epinio push --name geekos --env geekos_mongodb_server=xe96f583337c6c3d229e9230eb0dd-mongodb.workspace.svc.cluster.local
+```
+
+this failed again for a different reason:
+
+```
+Sprockets::FileNotFound: couldn't find file 'graphiql/rails/application.css'
+```
+
+This seems an issue related for some files that is not kept during the build. We tried providing the `BP_KEEP_FILES` env var but it didn't worked.
 
 ## 2022-10-13
 ### Mirrorbits
