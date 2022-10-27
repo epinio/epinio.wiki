@@ -1,5 +1,35 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while try to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2022-10-26
+We try to deploy this  [VotingApp](https://gitlab.com/voting-application) used as example by acorn [here](https://acorn.io/deploying-the-voting-app-with-acorn/)
+We focused only in the `worker` repo
+
+### Voting App
+1. Need permissions for Gitlab to clone; then `git clone git@gitlab.com:voting-application/worker.git`
+2. We tried to deploy the `go` directory
+3. Attempting to deploy as it is brought this error:
+```
+🕞  [stage-workspace-vote-g-b1a9d466777e783ad98abca7fef9128491dtv7rt] buildpack ERROR: failed to export: default process type 'web' not present in list [worker] 
+```
+4. Created `Proc` file with `web: worker` and worked but found later this second error:
+```
+🕞  [rvote-go-app-2-7d6cabcc7d9f5ced549f4ed55837ec4e075d4a2f-7cktgts] rvote-go-app-2-7d6cabcc7d9f5ced549f4ed55837ec4e075d4a2f Waiting for Redis dial tcp: lookup redis on 10.43.0.10:53: no such host 
+```
+5. Updated `Redis` address `main.go` with
+`x48fe64940d55cc02a2129d72b4e0-redis-master.workspace.svc.cluster.local`  
+Got 1 time error (ok after retrying):
+```
+  error pushing app to server: can't deploy app: Internal Server Error: Get "https://objects.githubusercontent.com/github-production-release-asset-2e65be/424524901/6349ae9d-791d-452c-8242-30d9a3a6f796?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIWNJYAX4CSVEH53A%2F20221027%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20221027T131631Z&X-Amz-Expires=300&X-Amz-Signature=fee2d1f9bc264f7942ef55348eb5a6808443b4e20c94072369c6a4dd9468c99f&X-Amz-SignedHeaders=host&actor_id=0&key_id=0&repo_id=424524901&response-content-disposition=attachment%3B%20filename%3Depinio-application-0.1.22.tgz&response-content-type=application%2Foctet-stream": EOF
+```
+6. After we got `Authentication required` error and run out of time:
+```
+🕞  [rvote-go-app-3-103cd7e5d959868dfc3419adaf3146d5edeaf2e1-bdglchh] rvote-go-app-3-103cd7e5d959868dfc3419adaf3146d5edeaf2e1 Waiting for Redis NOAUTH Authentication required. 
+```
+
+### Takeaway 
+Perhaps we could create a manifest file that could read the custom service needed and deploy it automatically.
+
+
 ## 2022-10-20
 Before going with a new application, we first went back on the previous experiment to deploy mirrorbits.
 Last week we faced two issues
