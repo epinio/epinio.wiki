@@ -1,4 +1,39 @@
-Deployment Sharing Session are specific Epinio session where someone share its screen while try to install a specific Application and we discuss together how the User experience was and how it could have been improved.
+Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
+
+## 2022-11-10
+
+We tried to deploy [postfacto](https://github.com/pivotal/postfacto)
+
+### Postfacto
+
+Postfacto is a rails application that relies on a Mysql database.
+The Postfacto repository contains both the API and the frontend application which are located in sub directories.
+We decided to try the API.
+
+The GitHub form was very smooth. One downside was the field to specify the repository owner is labeled "user/organization", and instinctively we interpreted as "owner/repository".
+Then we easily navigate through the form.
+Unfortunately Buildpack wasn't able to detect sub directory project and we couldn't specify which directory map to which application from the UI so we decided to switch to the command line
+
+```
+git clone https://github.com/pivotal/postfacto.git
+cd postfacto/api
+epinio push --path . --name postfacto
+```
+
+Due to the outdated Ruby dependencies, the epinio command failed and buildpack complained that the Ruby version specified in the Gemfile.lock (2.7.3) wasn't supported anymore.
+
+So we had to specify the environment variable "BP_MRI_VERSION=2.7.5"
+```
+epinio push --path . --name postfacto --env "BP_MRI_VERSION=2.7.5" --env "RAILS_ENV=development"
+```
+Overriding the ruby version solved it but then we struggle with the following error, but none of us are familiar with Rails so we decided to stop the experiment but I would expected that we need to specify the command to run in a Procfile
+
+```
+🕞  [stage-workspace-postfa-dd1ec4663245fa2501b38662f3ff7a8c2bdvmwkt] buildpack   Executing build process
+🕞  [stage-workspace-postfa-dd1ec4663245fa2501b38662f3ff7a8c2bdvmwkt] buildpack     Running 'bundle exec rails assets:precompile assets:clean'
+🕞  [stage-workspace-postfa-dd1ec4663245fa2501b38662f3ff7a8c2bdvmwkt] buildpack       rails aborted!
+🕞  [stage-workspace-postfa-dd1ec4663245fa2501b38662f3ff7a8c2bdvmwkt] buildpack       ActiveRecord::AdapterNotSpecified: The `production` database is not configured for the `production` environment.
+```
 
 ## 2022-10-26
 We try to deploy this  [VotingApp](https://gitlab.com/voting-application) used as example by acorn [here](https://acorn.io/deploying-the-voting-app-with-acorn/)
