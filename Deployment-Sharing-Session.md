@@ -1,5 +1,168 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2022-11-24
+
+We tried to deploy [mastodon](https://github.com/mastodon/mastodon
+
+### Mastodon
+
+Mastodon is a free, open-source social network server based on ActivityPub where users can follow friends and discover new ones.
+
+#### Tech Stack
+* Ruby on Rails powers the REST API and other web pages
+* React.js and Redux are used for the dynamic parts of the interface
+* Node.js powers the streaming API
+
+#### Requirements:
+* PostgreSQL 9.5+
+* Redis 4+
+* Ruby 2.6+
+* Node.js 14+
+
+### Deployment
+
+We cloned the repository and tried to push it. It initially failed because of a too recent Ruby version, and so we pushed again spoecifying the `--env "BP_MRI_VERSION=2.7.5"` flag.
+
+It failed again a couple of times for two missing environment variables (`OTP_SECRET` and `SECRET_KEY_BASE`) that were supposed to be generated with a `rake secret` command.
+
+> **Note:** it seems strange that an env var like this is required at build time.. (?)
+
+After setting the two env var to something "random" we encountered another issue regarding the Node version used, that was un unstable one, and also another warning about the Ruby version: 
+```
+(Warning: you are using an unstable release of Node.js (v19.0.1)
+---
+warning: parser/current is loading parser/ruby27, which recognizes2.7.6-compliant syntax, but you are running 2.7.5
+```
+so we used the `"BP_MRI_VERSION=2.7.6"` and `"BP_NODE_VERSION=18.12.1"` environment variables.
+
+This was not enough because of an error during the `Paketo Buildpack for Rails Assets 0.8.0 ` phase:
+
+```
+Paketo Buildpack for Rails Assets 0.8.0 
+  Executing build process 
+    Running 'bundle exec rails assets:precompile assets:clean' 
+      yarn install v1.22.19 
+      [1/6] Validating package.json... 
+      [2/6] Resolving packages... 
+      success Already up-to-date. 
+      Done in 0.65s. 
+      I, [2022-11-24T10:35:48.580938 #2904]  INFO -- : Writing /workspace/source/app/public/assets/doorkeeper/admin/application-a644908e7bab54fb749be0f59fb64a7480bbf9c4c2b79d4a65791cb7ab4d8730.css 
+      I, [2022-11-24T10:35:48.581361 #2904]  INFO -- : Writing /workspace/source/app/public/assets/doorkeeper/admin/application-a644908e7bab54fb749be0f59fb64a7480bbf9c4c2b79d4a65791cb7ab4d8730.css.gz 
+      I, [2022-11-24T10:35:48.593411 #2904]  INFO -- : Writing /workspace/source/app/public/assets/doorkeeper/application-c93dac2ad9d65e3393e0e2c958481e86ef7a5e5b0f6ce406842a7b99b25a4850.css 
+      I, [2022-11-24T10:35:48.593596 #2904]  INFO -- : Writing /workspace/source/app/public/assets/doorkeeper/application-c93dac2ad9d65e3393e0e2c958481e86ef7a5e5b0f6ce406842a7b99b25a4850.css.gz 
+      I, [2022-11-24T10:35:48.595460 #2904]  INFO -- : Writing /workspace/source/app/public/assets/pghero/favicon-db10337a56c45eb43c22ff5019546b520fa22c7281d4d385f235cbca67ed26bb.png 
+      I, [2022-11-24T10:35:48.885728 #2904]  INFO -- : Writing /workspace/source/app/public/assets/pghero/application-a60bf0a452ed064fef3594cf52a4c998712da7c76150f890f4eaa644f59671e4.js 
+      I, [2022-11-24T10:35:48.885884 #2904]  INFO -- : Writing /workspace/source/app/public/assets/pghero/application-a60bf0a452ed064fef3594cf52a4c998712da7c76150f890f4eaa644f59671e4.js.gz 
+      I, [2022-11-24T10:35:48.894877 #2904]  INFO -- : Writing /workspace/source/app/public/assets/pghero/application-c31338f656687c1d733bb0f48d40acd076e24060f3dcff83b34870e4ccc2789d.css 
+      I, [2022-11-24T10:35:48.895050 #2904]  INFO -- : Writing /workspace/source/app/public/assets/pghero/application-c31338f656687c1d733bb0f48d40acd076e24060f3dcff83b34870e4ccc2789d.css.gz 
+      Compiling... 
+      Compilation failed: 
+      /layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/cli.js:93 
+                                throw err; 
+                                ^ 
+ 
+      TypeError: Cannot read properties of undefined (reading 'compress') 
+          at Object.<anonymous> (/workspace/source/app/config/webpack/development.js:31:35) 
+          at Module._compile (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/v8-compile-cache/v8-compile-cache.js:192:30) 
+          at Module._extensions..js (node:internal/modules/cjs/loader:1213:10) 
+          at Module.load (node:internal/modules/cjs/loader:1037:32) 
+          at Module._load (node:internal/modules/cjs/loader:878:12) 
+          at Module.require (node:internal/modules/cjs/loader:1061:19) 
+          at require (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/v8-compile-cache/v8-compile-cache.js:159:20) 
+          at WEBPACK_OPTIONS (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/utils/convert-argv.js:114:13) 
+          at requireConfig (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/utils/convert-argv.js:116:6) 
+          at /layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/utils/convert-argv.js:123:17 
+          at Array.forEach (<anonymous>) 
+          at module.exports (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/utils/convert-argv.js:121:15) 
+          at /layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/cli.js:71:45 
+          at Object.parse (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/node_modules/yargs/yargs.js:576:18) 
+          at /layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/cli.js:49:8 
+          at Object.<anonymous> (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack-cli/bin/cli.js:366:3) 
+          at Module._compile (node:internal/modules/cjs/loader:1159:14) 
+          at Module._extensions..js (node:internal/modules/cjs/loader:1213:10) 
+          at Module.load (node:internal/modules/cjs/loader:1037:32) 
+          at Module._load (node:internal/modules/cjs/loader:878:12) 
+          at Module.require (node:internal/modules/cjs/loader:1061:19) 
+          at require (node:internal/modules/cjs/helpers:103:18) 
+          at Object.<anonymous> (/layers/paketo-buildpacks_yarn-install/build-modules/node_modules/webpack/bin/webpack.js:156:2) 
+          at Module._compile (node:internal/modules/cjs/loader:1159:14) 
+          at Module._extensions..js (node:internal/modules/cjs/loader:1213:10) 
+          at Module.load (node:internal/modules/cjs/loader:1037:32) 
+          at Module._load (node:internal/modules/cjs/loader:878:12) 
+          at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:81:12) 
+          at node:internal/main/run_main_module:23:47 
+ 
+      Node.js v18.12.1 
+ 
+failed to execute bundle exec output: 
+ 
+error: exit status 1 
+ERROR: failed to build: exit status 1 
+```
+
+Locally the `yarn install` succeeded, so we tried to run the same `bundle exec rails assets:precompile assets:clean` command, but the Ruby version was not compatible, and it took time trying to install it.
+
+Managed with brew:
+
+```
+brew install ruby@3.0
+brew link ruby@3.0
+```
+```
+-> % ruby --version
+ruby 3.0.4p208 (2022-04-12 revision 3fa771dded) [x86_64-linux]
+```
+
+```
+-> % bundle exec rails assets:precompile assets:clean
+bundler: command not found: rails
+Install missing gem executables with `bundle install`
+```
+
+```
+brew install postgresql # needed for the 'bundle install'
+gem install pg -- --with-pg-config=/home/linuxbrew/.linuxbrew/opt/postgresql@14/bin/pg_config
+bundle install
+```
+
+Then a shared lib was missing:
+```
+-> % RAILS_ENV=production bundle exec rails assets:precompile assets:clean
+rails aborted!
+LoadError: libicudata.so.71: cannot open shared object file: No such file or directory - /home/linuxbrew/.linuxbrew/lib/ruby/gems/3.0.0/gems/charlock_holmes-0.7.7/lib/charlock_holmes/charlock_holmes.so
+```
+
+With some tricks I managed to copy the needed libs and pass through the bundle exec locally, and it worked. Still failing on the Builpacks.
+
+```
+sudo cp /home/linuxbrew/.linuxbrew/lib/libicudata.so.71 /usr/lib64/
+sudo cp /home/linuxbrew/.linuxbrew/lib/libicuuc.so.71 /usr/lib64/
+sudo cp /home/linuxbrew/.linuxbrew/lib/libicui18n.so.71 /usr/lib64/
+sudo cp /home/linuxbrew/.linuxbrew/lib/libicuio.so.71 /usr/lib64/
+```
+
+```
+-> % secret_key_base=mysecret OTP_SECRET=mysecret RAILS_ENV=production bundle exec rails assets:precompile assets:clean 
+/home/linuxbrew/.linuxbrew/lib/ruby/gems/3.0.0/gems/rexml-3.2.5/lib/rexml/document.rb:40: warning: already initialized constant REXML::Document::DECLARATION
+/home/linuxbrew/.linuxbrew/Cellar/ruby@3.0/3.0.4_1/lib/ruby/gems/3.0.0/gems/rexml-3.2.5/lib/rexml/document.rb:40: warning: previous definition of DECLARATION was here
+/home/linuxbrew/.linuxbrew/lib/ruby/gems/3.0.0/gems/rexml-3.2.5/lib/rexml/xpath.rb:12: warning: already initialized constant REXML::XPath::EMPTY_HASH
+/home/linuxbrew/.linuxbrew/Cellar/ruby@3.0/3.0.4_1/lib/ruby/gems/3.0.0/gems/rexml-3.2.5/lib/rexml/xpath.rb:12: warning: previous definition of EMPTY_HASH was here
+yarn install v1.22.17
+[1/6] Validating package.json...
+[2/6] Resolving packages...
+[3/6] Fetching packages...
+[4/6] Linking dependencies...
+warning Workspaces can only be enabled in private projects.
+[5/6] Building fresh packages...
+[6/6] Cleaning modules...
+Done in 5.78s.
+Compiling...
+Compiled all packs in /home/enrico/Development/SUSE/mastodon/mastodon/public/packs
+```
+
+Probably the best thing is to try to use the same builder also locally.
+
+
 ## 2022-11-10
 
 We tried to deploy [postfacto](https://github.com/pivotal/postfacto)
