@@ -4,6 +4,8 @@ Deployment Sharing Session are specific Epinio session where someone share its s
 
 The goal was to try to create and deploy a simple Node application, and bind it to a MongoDB service.
 
+### Simple Node.js+MongoDB
+
 A simple main.js file was working, but when we added npm with some dependencies then it started failing.
 
 ```
