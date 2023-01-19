@@ -1,5 +1,83 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2023-01-19
+
+The goal was to try to create and deploy a simple Node application, and bind it to a MongoDB service.
+
+A simple main.js file was working, but when we added npm with some dependencies then it started failing.
+
+```
+2023/01/19 09:56:06 readlink /workspace/source/app/node_modules: invalid argument                                                                                                                                                        
+ERROR: failed to launch: exec.d: failed to execute exec.d file at path '/layers/paketo-buildpacks_npm-install/launch-modules/exec.d/0-setup-symlinks': exit status 1
+Stream closed EOF for workspace/rsample-8151325dcdbae9e0ff95f9f9658432dbedfdb209-77486d8bbn84jx (rsample-8151325dcdbae9e0ff95f9f9658432dbedfdb209)    
+```
+
+We had a look at the doc: https://paketo.io/docs/howto/nodejs/, we tried adding the Procfile, the `BP_KEEP_FILES` env var, and adding a `build` script to the `package.json` file.
+
+We then got a random issue that forced us to create a different application:
+
+```
+│ 2023/01/19 10:03:35 EpinioServer: "msg"="ERROR" "error"="application 'sample' already exists" "requestId"="475cde0b-6ca0-46f6-ab66-2dd6df7af8e3" "origin"="/api/v1/namespaces/workspace/applications" "error"="application 'sample' alrea │
+│ dy exists"                                                                                                                                                                                                                                │
+│ 2023/01/19 10:03:35 EpinioServer: "msg"="Error" "error"="application 'sample' already exists"                                                                                                                                             │
+│ 2023/01/19 10:03:37 EpinioServer: "msg"="ERROR" "error"="an error occurred while uninstalling the release. original install error: services \"rsample-8151325dcdbae9e0ff95f9f9658432dbedfdb209\" not found: uninstall: Release not loaded │
+│ : sample-8151325dcdbae9e0ff95f9f9658432dbedfdb209: release: not found" "requestId"="eb8e3b2d-65ab-490d-83ea-1a95e9f06319" "origin"="/api/v1/namespaces/workspace/applications/sample/deploy" "error"="an error occurred while uninstallin │
+│ g the release. original install error: services \"rsample-8151325dcdbae9e0ff95f9f9658432dbedfdb209\" not found: uninstall: Release not loaded: sample-8151325dcdbae9e0ff95f9f9658432dbedfdb209: release: not found"                       │
+│ 2023/01/19 10:03:37 EpinioServer: "msg"="Error" "error"="an error occurred while uninstalling the release. original install error: services \"rsample-8151325dcdbae9e0ff95f9f9658432dbedfdb209\" not found: uninstall: Release not loaded │
+│ : sample-8151325dcdbae9e0ff95f9f9658432dbedfdb209: release: not found"   
+```
+
+In the end this `package.json` was enough (no Procfile, no BP_KEEP_FILES env var):
+
+```json
+{
+  "name": "samplenode",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "mongodb": "4.13"
+  }
+}
+```
+
+We bound a mongodb service but we were not able to connect to it:
+
+```
+Server running at http://127.0.0.1:8080/
+MongoServerSelectionError: Client network socket disconnected before secure TLS connection was established
+    at Timeout._onTimeout (/layers/paketo-buildpacks_npm-install/launch-modules/node_modules/mongodb/lib/sdam/topology.js:285:38)
+    at listOnTimeout (node:internal/timers:564:17)
+    at process.processTimers (node:internal/timers:507:7) {
+  reason: TopologyDescription {
+    type: 'Unknown',
+    servers: Map(1) {
+      'x62215c67064c3cac3413ad9c6536-mongodb.workspace.svc.cluster.local:27017' => [ServerDescription]
+    },
+    stale: false,
+    compatible: true,
+    heartbeatFrequencyMS: 10000,
+    localThresholdMS: 15,
+    setName: null,
+    maxElectionId: null,
+    maxSetVersion: null,
+    commonWireVersion: 0,
+    logicalSessionTimeoutMinutes: null
+  },
+  code: undefined,
+  [Symbol(errorLabels)]: Set(0) {}
+}
+```
+
+We then run out of time, but we have thought that it could be useful to have the same `port-forward` for the services, and be able to connect to them from your local machine.
+
 ## 2022-11-24
 
 We tried to deploy [mastodon](https://github.com/mastodon/mastodon
