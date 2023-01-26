@@ -1,5 +1,169 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2023-01-26
+
+Deploy a [OneTimeSecret](https://onetimesecret.com/) instance: https://github.com/onetimesecret/onetimesecret
+
+### One-Time Secret
+
+It's a Ruby app with a Redis db. It can be used to create a one-time secret link that can be viewed only once. A single-use URL.
+
+After cloning it we tried to push it and we got an error
+
+```
+Paketo Buildpack for Bundle Install 0.6.3 
+  Executing launch environment install process 
+    Running 'bundle config --global clean true' 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:29: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+    Running 'bundle config --global path /layers/paketo-buildpacks_bundle-install/launch-gems' 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:29: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+    Running 'bundle config --global without development:test' 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:29: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+      /layers/paketo-buildpacks_bundler/bundler/gems/bundler-1.17.3/lib/bundler/shared_helpers.rb:118: warning: Pathname#untaint is deprecated and will be removed in Ruby 3.2. 
+    Running 'bundle config --global cache_path --parseable' 
+panic: runtime error: index out of range [1] with length 1 
+
+goroutine 1 [running]: 
+github.com/paketo-buildpacks/bundle-install.BundleInstallProcess.Execute({{0x1104880, 0xc0005a2500}, {{{0x1103e80, 0xc00000e018}, {{...}, {...}, {...}, {...}, {...}, {...}}, ...}}, ...}, ...) 
+	/tmp/dup-dest3230150865/bundle_install_process.go:204 +0x1348 
+github.com/paketo-buildpacks/bundle-install.Build.func1.3() 
+	/tmp/dup-dest3230150865/build.go:213 +0x328 
+github.com/paketo-buildpacks/packit/v2/chronos.Clock.Measure({0x11032a0?}, 0xc00069d098) 
+	/home/runner/go/pkg/mod/github.com/paketo-buildpacks/packit/v2@v2.8.0/chronos/clock.go:21 +0x3f 
+github.com/paketo-buildpacks/bundle-install.Build.func1({{{0xc0002a07e0, 0x20}, {0xc0002a0840, 0x23}, {0xc0004333e8, 0x5}, {0xc000438f80, 0x33}, {0xc000438f00, 0x38}, ...}, ...}) 
+	/tmp/dup-dest3230150865/build.go:200 +0x1bba 
+github.com/paketo-buildpacks/packit/v2.Build(0xc000340410, {0x0, 0x0, 0x18f38c0?}) 
+	/home/runner/go/pkg/mod/github.com/paketo-buildpacks/packit/v2@v2.8.0/build.go:153 +0x758 
+github.com/paketo-buildpacks/packit/v2.Run(0x1103e80?, 0xc00000e018?, {0x0?, 0x0, 0x0}) 
+	/home/runner/go/pkg/mod/github.com/paketo-buildpacks/packit/v2@v2.8.0/run.go:31 +0x24e 
+main.main() 
+	/tmp/dup-dest3230150865/run/main.go:25 +0x391 
+ERROR: failed to build: exit status 2 
+```
+
+We were not sure about the error, so we tried to follow the README and we did a `bundle install --frozen` and pushed again.  
+It worked but the app was not deployed successfully (crashloop).
+
+We had a look at the logs (note: how do we check the logs of a crashing app?)
+
+```
+bundler: failed to load command: thin (/layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/bin/thin)
+/layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/storable-0.8.9/lib/proc_source.rb:41:in `<top (required)>': uninitialized constant RubyToken (NameError)
+
+class RubyToken::Token
+      ^^^^^^^^^
+Did you mean?  RubyLex
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/storable-0.8.9/lib/storable.rb:35:in `require'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/storable-0.8.9/lib/storable.rb:35:in `<class:Storable>'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/storable-0.8.9/lib/storable.rb:33:in `<top (required)>'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/sysinfo-0.7.3/lib/sysinfo.rb:2:in `require'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/sysinfo-0.7.3/lib/sysinfo.rb:2:in `<top (required)>'
+    from /workspace/source/app/lib/onetime.rb:13:in `require'
+    from /workspace/source/app/lib/onetime.rb:13:in `<top (required)>'
+    from /workspace/source/app/lib/onetime/app/web.rb:2:in `require'
+    from /workspace/source/app/lib/onetime/app/web.rb:2:in `<top (required)>'
+    from /workspace/source/app/config.ru:17:in `require'
+    from /workspace/source/app/config.ru:17:in `block in <main>'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/rack-2.1.4.1/lib/rack/builder.rb:71:in `instance_eval'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/rack-2.1.4.1/lib/rack/builder.rb:71:in `initialize'
+    from /workspace/source/app/config.ru:1:in `new'
+    from /workspace/source/app/config.ru:1:in `<main>'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/thin-1.8.0/lib/rack/adapter/loader.rb:33:in `eval'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/thin-1.8.0/lib/rack/adapter/loader.rb:33:in `load'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/thin-1.8.0/lib/thin/controllers/controller.rb:182:in `load_rackup_config'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/thin-1.8.0/lib/thin/controllers/controller.rb:72:in `start'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/thin-1.8.0/lib/thin/runner.rb:203:in `run_command'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/thin-1.8.0/lib/thin/runner.rb:159:in `run!'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/gems/thin-1.8.0/bin/thin:6:in `<top (required)>'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/bin/thin:25:in `load'
+    from /layers/paketo-buildpacks_bundle-install/launch-gems/ruby/3.1.0/bin/thin:25:in `<top (required)>'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/cli/exec.rb:58:in `load'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/cli/exec.rb:58:in `kernel_load'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/cli/exec.rb:23:in `run'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/cli.rb:491:in `exec'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/vendor/thor/lib/thor/command.rb:27:in `run'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/vendor/thor/lib/thor/invocation.rb:127:in `invoke_command'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/vendor/thor/lib/thor.rb:392:in `dispatch'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/cli.rb:34:in `dispatch'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/vendor/thor/lib/thor/base.rb:485:in `start'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/cli.rb:28:in `start'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/exe/bundle:45:in `block in <top (required)>'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/lib/bundler/friendly_errors.rb:117:in `with_friendly_errors'
+    from /layers/paketo-buildpacks_bundler/bundler/gems/bundler-2.4.4/exe/bundle:33:in `<top (required)>'
+    from /layers/paketo-buildpacks_bundler/bundler/bin/_bundle:25:in `load'
+    from /layers/paketo-buildpacks_bundler/bundler/bin/_bundle:25:in `<main>'
+Stream closed EOF for workspace/ronetimesecret-3aeb5f1a75f4b40d87dc88558ce1ec334091f25c-d4qtl7v (ronetimesecret-3aeb5f1a75f4b40d87dc88558ce1ec334091f25c)
+```
+
+and after a quick search we have seen that the error was because of a deprecated dependency: https://github.com/onetimesecret/onetimesecret/issues/137
+
+```
+RubyToken deprecated in Ruby 2.7 -> RubyLex
+```
+
+We tried to use an older version of Ruby (`epinio push -n onetimesecret -p . --env "BP_MRI_VERSION=2.6.*"` but it's not available
+
+```
+buildpack failed to satisfy "ruby" dependency version constraint "2.6.*": no compatible versions on "io.buildpacks.stacks.bionic" stack. Supported versions are: [2.7.6, 2.7.7, 3.0.4, 3.0.5, 3.1.2, 3.1.3] 
+```
+
+Since we really wanted to deploy this application we tried to use a Docker image (`epinio push -n onetimesecret --container-image-url dismantl/onetimesecret`). It worked! Some logs:
+
+```
+Generating OTS secret: 1a7f3e236111c4c025272c73d2cd6c0e45b5ccb3                                                                                                                                                                           
+Starting redis-server: redis-server.  
+```
+
+Unfortunately we have tried to access it, but the app was actually running on a different port (`7143`).
+We tried to see if at least it was working as expected and we used the `port-forward` to access it from localhost:
+
+```
+epinio app port-forward onetimesecret 8088:7143
+```
+
+We wanted to try to use a service, and we have created it with `epinio service create redis-dev myredis`.
+Unfortunately the Docker image we tried was using an embedded Redis, so we tried another one (`chrisipa/onetimesecret`):
+
+```
+/var/lib/onetime/vendor/bundle/ruby/2.1.0/gems/redis-2.2.2/lib/redis/client.rb:236:in `rescue in establish_connection': Connection refused - Unable to connect to Redis on 127.0.0.1:7179 (Errno::ECONNREFUSED) 
+```
+
+Ok, so we tried to manually set the internal service endpoint:
+
+```
+epinio push -n onetimesecret --container-image-url chrisipa/onetimesecret \
+  --env "OTS_REDIS_URI=redis://xbe737f7c936b454da33f586d0166-redis-master.workspace.svc.cluster.local:6379/0?timeout=10&thread_safe=false&logging=false"
+```
+
+and we got the AUTH error
+
+```
+NOAUTH Authentication required. (RuntimeError) 
+```
+
+We setup the authentication inside the uri manually:
+
+```
+epinio push -n onetimesecret --container-image-url chrisipa/onetimesecret \
+  --env "OTS_REDIS_URI=redis://:3o8KhkvpJ9@xbe737f7c936b454da33f586d0166-redis-master.workspace.svc.cluster.local:6379/0?timeout=10&thread_safe=false&logging=false"
+```
+
+and it worked! We also checked the Redis with `kubectl run --image=goodsmileduck/redis-cli -it --rm redis -n workspace`
+
+#### Outcome
+- Provide a default app chart that can provide the customisation of the PORT (https://github.com/epinio/epinio/issues/1792)
+- The port-forward for services would be nice to have (https://github.com/epinio/epinio/issues/2037)
+- Not sure if the logs of a crashing app are available
+- Provide a way for the user to use/bind existing app variables with service and/or existing variables (i.e.: the `OTS_REDIS_URI` is hardcoded, and the value needs to be joined from an external env var, and a secret in the `/configurations/myredis/redis-password`)
+
 ## 2023-01-19
 
 The goal was to try to create and deploy a simple Node application, and bind it to a MongoDB service.
