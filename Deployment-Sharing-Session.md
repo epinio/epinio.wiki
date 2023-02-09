@@ -1,5 +1,17 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+
+## 2023-02-09
+
+Deploy the Azure sample voting app: https://github.com/Azure-Samples/azure-voting-app-redis
+
+It's a Python app, made with Flask.
+
+We tried to push it and we had some problems with the dependencies. In the end we make it work adding the `requirements.txt` file, and adding the `REDIS` variable to our service instance.
+
+We had also to add the `REDIS_PWD`, and we did it manually. It was connecting to the Redis instance, but then we were not able to reach it because of the issue of the fixed `8080` port.
+
+
 ## 2023-01-26
 
 Deploy a [OneTimeSecret](https://onetimesecret.com/) instance: https://github.com/onetimesecret/onetimesecret
