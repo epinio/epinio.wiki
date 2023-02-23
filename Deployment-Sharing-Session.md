@@ -1,5 +1,75 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2023-02-23
+
+We are trying to focus on deploying famous applications, one for each language: https://gist.github.com/kkaempf/b0206c5bc85f0a8e1547912775dbc236
+
+We started with [freeCodeCamp](https://github.com/freeCodeCamp/freeCodeCamp) (Javascript).
+
+We tried to push it without any other modification and we got
+```
+Warning: .env file not found. 
+---------------------------------------------------- 
+Please copy sample.env to .env 
+
+You can ignore this warning if using a different way 
+to setup this environment. 
+----------------------------------------------------
+```
+
+We have seen that the `.env` file had an `MONGOHQ_URL` env var, so we deployed a MongoDB service, and we added the endpoint:
+
+```
+MONGOHQ_URL=mongodb://x62215c67064c3cac3413ad9c6536-mongodb.workspace.svc.cluster.local:27017/freecodecamp
+```
+
+While deploying again we suddendly lost the follow to the logs, and we were not able to read them anymore. The build took also a lot of time (+20m), so we wasted most of the hour just watching at logs.
+
+At the end we got this error:
+
+```
+failed Building production JavaScript and CSS bundles - 198.928s
+ ERROR #98123  WEBPACK
+
+Generating JavaScript bundles failed
+
+npm ERR! Lifecycle script `build` failed with error:
+npm ERR! Error: command failed
+npm ERR!   in workspace: @freecodecamp/client@0.0.1
+npm ERR!   at location: /workspace/source/app/client
+ERROR: "build:client" exited with 1
+```
+
+### Problems and possible solutions
+
+#### Build time
+
+Build time was incredibly long, and the error at the end frustrating.  
+Can we build it locally with the same workflow, and prevent some errors?
+
+#### Bug: lost connection
+
+During the staging we suddendly lost the connection, but we wasn't aware of it. Can we catch the error and return it to the user?
+
+#### Bug: staging logs with `--follow`
+
+Trying to catchup the logs again with `epinio app logs --staging --follow freecode` the logs were not complete (they were showing only the unpack-blob).
+
+#### Improvement: staging logs with "step"
+
+Sometimes the logs are "a lot". It will be nice to select one of the stage to filter out the pod/container:
+
+```
+epinio app logs --staging --stage [download-s3-blob, unpack-blob, buildpack] freecode
+```
+
+### Samples
+
+We have tried to deploy also a sample JS app from the Paketo samples (https://github.com/paketo-buildpacks/samples/tree/main/nodejs/vue-npm) and we were not able to. The app was deployed but not running.
+
+```
+/workspace/source/app/start.sh: 3: /workspace/source/app/start.sh: vue-cli-service: not found
+```
 
 ## 2023-02-09
 
