@@ -1,5 +1,50 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2023-03-02
+
+We kept working on the freeCodeCamp app. We built and run it locally following the readme, and then we tried to build it with the Paketo Buildpack locally.
+
+```
+docker run -it \
+  --rm \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v $(pwd):/workspace/source/app \
+  -e BP_LOG_LEVEL=DEBUG \
+  -e BP_NODE_VERSION=19.6.1 \
+  -e NODE_VERBOSE=true \
+  paketobuildpacks/builder:full
+```
+
+```
+/cnb/lifecycle/creator \
+  -app=/workspace/source/app \
+  -uid=1000 \
+  -gid=1000 \
+  -layers=/layers \
+  -platform=/workspace/source \
+  -report=/layers/report.toml \
+  -process-type=web \
+  -skip-restore=false \
+  freecodecamp
+```
+
+We had some issues due to the cached image (a bit old) that was not having the correct Node version in it.
+
+When we finally built the source it failed at the end with
+
+```
+not finished Caching JavaScript and CSS webpack compilation - 37.986s
+not finished Caching HTML renderer compilation - 3.194s
+      
+      npm ERR! Lifecycle script `build` failed with error: 
+      npm ERR! Error: command failed 
+      npm ERR!   in workspace: @freecodecamp/client@0.0.1 
+      npm ERR!   at location: /workspace/source/app/client 
+      ERROR: "build:client" exited with 1.
+exit status 1
+ERROR: failed to build: exit status 1
+```
+
 ## 2023-02-23
 
 We are trying to focus on deploying famous applications, one for each language: https://gist.github.com/kkaempf/b0206c5bc85f0a8e1547912775dbc236
