@@ -2,7 +2,7 @@ Deployment Sharing Session are specific Epinio session where someone share its s
 
 ## 2023-03-02
 
-We kept working on the freeCodeCamp app. We built and run it locally following the readme, and then we tried to build it with the Paketo Buildpack locally.
+We kept working on the [freeCodeCamp app](https://github.com/freeCodeCamp/freeCodeCamp). We built and run it locally following the readme, and then we tried to build it with the Paketo Buildpack locally.
 
 ```
 docker run -it \
