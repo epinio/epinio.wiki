@@ -1,5 +1,50 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2023-03-09
+
+Still working on the `freeCodeCamp`.
+
+After a long build it finally succedeed but it failed during the export:
+
+```
+===> EXPORTING
+Adding layer 'paketo-buildpacks/ca-certificates:helper'
+Adding layer 'paketo-buildpacks/node-engine:node'
+Adding layer 'paketo-buildpacks/npm-install:launch-modules'
+Adding 1/1 app layer(s)
+Adding layer 'buildpacksio/lifecycle:launcher'
+Adding layer 'buildpacksio/lifecycle:config'
+Adding label 'io.buildpacks.lifecycle.metadata'
+Adding label 'io.buildpacks.build.metadata'
+Adding label 'io.buildpacks.project.metadata'
+Saving freecodecamp...
+*** Images (sha256:a12819d436c8208120efcf214b8ea0fbf9ca184647f47e28dc755b6f84dc1d0b):
+      freecodecamp - HEAD https://index.docker.io/v2/library/freecodecamp/blobs/sha256:4870d14b5dfc063cf7887f8649fe7843443093eda6e225114b1122eed5ecf310: unexpected status code 401 Unauthorized (HEAD responses have no body, use GET for details)
+ERROR: failed to export: failed to write image to the following tags: [freecodecamp: HEAD https://index.docker.io/v2/library/freecodecamp/blobs/sha256:4870d14b5dfc063cf7887f8649fe7843443093eda6e225114b1122eed5ecf310: unexpected status code 401 Unauthorized (HEAD responses have no body, use GET for details)]
+```
+
+We tried to build it locally without the docker container but we got this error and run out of time:
+
+```
+creator \
+  -app=freeCodeCamp \
+  -layers=freeCodeCamp/layers \
+  -platform=freeCodeCamp \
+  -report=layers/report.toml \
+  -process-type=web \
+  -skip-restore=false \
+  -log-level=debug \
+  freecodecamp
+
+Warning: Platform requested deprecated API '0.3'
+Warning: CNB_PLATFORM_API is unset; using Platform API version '0.3'
+CNB_PLATFORM_API should be set to avoid breaking changes when upgrading the lifecycle
+no stack metadata found at path '/cnb/stack.toml'
+ERROR: failed to resolve inputs: -run-image is required when there is no stack metadata available
+```
+
+
+
 ## 2023-03-02
 
 We kept working on the [freeCodeCamp app](https://github.com/freeCodeCamp/freeCodeCamp). We built and run it locally following the readme, and then we tried to build it with the Paketo Buildpack locally.
