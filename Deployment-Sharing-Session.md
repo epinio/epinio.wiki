@@ -1,5 +1,11 @@
 Deployment Sharing Session are specific Epinio session where someone share its screen while that person tries to install a specific Application and we discuss together how the User experience was and how it could have been improved.
 
+## 2023-03-23
+
+During the latest session we went through the [Go](https://github.com/paketo-buildpacks/samples/tree/main/go) and [NodeJS](https://github.com/paketo-buildpacks/samples/tree/main/nodejs) samples from the Paketo Buildpacks repo.
+
+They went well, and we just faced a small issue with an invalid `Host Header` with angular and vue, probably because of some development settings.
+
 ## 2023-03-09
 
 Still working on the `freeCodeCamp`.
