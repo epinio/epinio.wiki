@@ -10,4 +10,49 @@ https://paketobuildpacks.slack.com/archives/CULAS8ACD/p1679324126653309?thread_t
 
 The are advising to use a set of buildpacks to build the frontend and the backend.
 
-I tried to create a custom 
+To build the application was enough to run a `make` command, so I tried to implement a custom builder with the needed dependency and just a Make buildpack.
+
+The `builder.toml` is this one:
+
+```toml
+[[buildpacks]]
+id = "make"
+version = "0.0.1"
+uri = "../../buildpacks/make"
+
+[[buildpacks]]
+uri = "docker://gcr.io/paketo-buildpacks/node-engine:1.3.0"
+version = "1.3.0"
+
+[[buildpacks]]
+uri = "docker://gcr.io/paketo-buildpacks/go-dist:2.3.0"
+version = "2.3.0"
+
+[[order]]
+
+  [[order.group]]
+    id = "paketo-buildpacks/node-engine"
+    version = "1.3.0"
+
+  [[order.group]]
+    id = "paketo-buildpacks/go-dist"
+    version = "2.3.0"
+
+  [[order.group]]
+    id = "make"
+    version = "0.0.1"
+
+[stack]
+build-image = "docker.io/paketobuildpacks/build:1.3.158-full-cnb"
+id = "io.buildpacks.stacks.bionic"
+run-image = "index.docker.io/paketobuildpacks/run:full-cnb"
+run-image-mirrors = ["gcr.io/paketo-buildpacks/run:full-cnb"]
+```
+
+We are using the same stack of the Paketo Full Builder.
+
+We are using just three buildpacks:
+- the `node-engine` buildpack will provide the needed Node dependency
+- the `go-dist` buildpack will provide the needed Go dependency
+- the custom local `make` buildpack will just run a `make` command, and define the right launch process
+
