@@ -56,3 +56,28 @@ We are using just three buildpacks:
 - the `go-dist` buildpack will provide the needed Go dependency
 - the custom local `make` buildpack will just run a `make` command, and define the right launch process
 
+Custom stack
+
+```
+./scripts/create.sh
+
+mkdir build/build && tar -xf build/build.oci -C build/build
+skopeo -v copy oci:build/build docker-daemon:enrichman/bionic-full-stack-build:latest
+
+mkdir build/run && tar -xf build/run.oci -C build/run
+skopeo -v copy oci:build/run docker-daemon:enrichman/bionic-full-stack-run:latest
+```
+
+
+```
+pack builder create gitea-builder:maker --config ./test/builders/maker/builder.toml
+```
+
+```
+k3d image import -c epinio-acceptance gitea-builder:maker
+```
+
+```
+epinio app push -p . --name gitea --builder-image gitea-builder:maker
+ERROR: failed to export: get run image top layer SHA: image "registry.epinio.svc.cluster.local:5000/apps/workspace-gitea:1f403efde934f8b1" has no layers
+```
