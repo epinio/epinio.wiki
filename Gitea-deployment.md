@@ -81,3 +81,8 @@ k3d image import -c epinio-acceptance gitea-builder:maker
 epinio app push -p . --name gitea --builder-image gitea-builder:maker
 ERROR: failed to export: get run image top layer SHA: image "registry.epinio.svc.cluster.local:5000/apps/workspace-gitea:1f403efde934f8b1" has no layers
 ```
+
+```
+docker tag enrichman/bionic-full-stack-run:latest ghcr.io/enrichman/bionic-full-stack-run:latest
+docker push ghcr.io/enrichman/bionic-full-stack-run:latest
+```
