@@ -43,10 +43,10 @@ version = "2.3.0"
     version = "0.0.1"
 
 [stack]
-build-image = "docker.io/paketobuildpacks/build:1.3.158-full-cnb"
 id = "io.buildpacks.stacks.bionic"
-run-image = "index.docker.io/paketobuildpacks/run:full-cnb"
-run-image-mirrors = ["gcr.io/paketo-buildpacks/run:full-cnb"]
+build-image = "enrichman/bionic-full-stack-build:latest"
+run-image = "enrichman/bionic-full-stack-run:latest"
+run-image-mirrors = ["ghcr.io/enrichman/bionic-full-stack-run:latest"]
 ```
 
 We are using the same stack of the Paketo Full Builder.
@@ -70,9 +70,24 @@ skopeo -v copy oci:build/run docker-daemon:enrichman/bionic-full-stack-run:lates
 
 
 ```
+docker tag enrichman/bionic-full-stack-run:latest ghcr.io/enrichman/bionic-full-stack-run:latest
+docker tag enrichman/bionic-full-stack-build:latest ghcr.io/enrichman/bionic-full-stack-build:latest
+
+docker push ghcr.io/enrichman/bionic-full-stack-run:latest
+docker push ghcr.io/enrichman/bionic-full-stack-build:latest
+```
+
+```
 pack builder create gitea-builder:maker --config ./test/builders/maker/builder.toml
 ```
 
+```
+docker tag gitea-builder:maker ghcr.io/enrichman/gitea-builder:maker
+docker push ghcr.io/enrichman/gitea-builder:maker
+```
+
+
+-------
 ```
 k3d image import -c epinio-acceptance gitea-builder:maker
 ```
