@@ -10,9 +10,33 @@ https://paketobuildpacks.slack.com/archives/CULAS8ACD/p1679324126653309?thread_t
 
 They were advising to use a set of buildpacks to build the frontend and the backend.
 
-To locally build the application is enough running a `make` command, so we tried to implement a custom builder with the needed dependency and just a **Make** buildpack.
+To locally build the application is enough running a `make` command, so we tried to implement a custom builder with the needed dependency and just a "Make" buildpack.
 
-## Make buildpack
+During our tests we have seen that the Gitea application needs also the `git` package at runtime, so we had to fork the [https://github.com/paketo-buildpacks/bionic-full-stack](Paketo Full Stack) and add this package to the Run image.
+
+## Stack
+
+After adding the `git` package to the `packages` section in the [https://github.com/paketo-buildpacks/bionic-full-stack/blob/bc381e9905589c2bfad33cee95d05c0f46ae1e57/stack/stack.toml#LL214C3-L214C3]([run.args]) we can build the stack with
+
+```
+./scripts/create.sh
+```
+
+This will build two OCI images, that we can extract, copy and push
+
+```
+mkdir build/build && tar -xf build/build.oci -C build/build
+skopeo -v copy oci:build/build docker-daemon:ghcr.io/enrichman/bionic-full-stack-build:latest
+docker push ghcr.io/enrichman/bionic-full-stack-build:latest
+
+mkdir build/run && tar -xf build/run.oci -C build/run
+skopeo -v copy oci:build/run docker-daemon:ghcr.io/enrichman/bionic-full-stack-run:latest
+docker push ghcr.io/enrichman/bionic-full-stack-run:latest
+```
+
+
+
+## Buildpack
 
 A buildpack is made of a `buildpack.toml` with some metadata, and a couple of scripts that will tell if the buildpack needs to be run (the `detect` phase) and what to do during the `build` phase.
 
@@ -105,7 +129,11 @@ echo "---> Done"
 
 ## Builder
 
-The `builder.toml` is this one:
+A builder contains the definition on how the buildpack are going to be executed, and on which stack. Note that we had to fork and use the same stack ID of the Paketo Full Stack because some of the buildpacks that we want to reuse will work only with this stack ([https://github.com/paketo-buildpacks/node-engine/blob/main/buildpack.toml#L29](link)).
+
+The `builder.toml` contains the buildpacks references and their execution order/groups.
+
+We are using the `node-engine` buildpack that will provide the needed Node dependency, the `go-dist` buildpack that will provide the needed Go dependency, and the custom local `make` buildpack that will run the build executing the `make` command, defining the right launch process
 
 ```toml
 [[buildpacks]]
@@ -137,69 +165,34 @@ version = "2.3.0"
 
 [stack]
 id = "io.buildpacks.stacks.bionic"
-build-image = "enrichman/bionic-full-stack-build:latest"
-run-image = "enrichman/bionic-full-stack-run:latest"
-run-image-mirrors = ["ghcr.io/enrichman/bionic-full-stack-run:latest"]
+build-image = "ghcr.io/enrichman/bionic-full-stack-build:latest"
+run-image = "ghcr.io/enrichman/bionic-full-stack-run:latest"
 ```
 
-We are using the same stack of the Paketo Full Builder.
-
-We are using just three buildpacks:
-- the `node-engine` buildpack will provide the needed Node dependency
-- the `go-dist` buildpack will provide the needed Go dependency
-- the custom local `make` buildpack will just run a `make` command, and define the right launch process
-
-Custom stack
-
-```
-./scripts/create.sh
-
-mkdir build/build && tar -xf build/build.oci -C build/build
-skopeo -v copy oci:build/build docker-daemon:enrichman/bionic-full-stack-build:latest
-
-mkdir build/run && tar -xf build/run.oci -C build/run
-skopeo -v copy oci:build/run docker-daemon:enrichman/bionic-full-stack-run:latest
-```
-
-
-```
-docker tag enrichman/bionic-full-stack-run:latest ghcr.io/enrichman/bionic-full-stack-run:latest
-docker tag enrichman/bionic-full-stack-build:latest ghcr.io/enrichman/bionic-full-stack-build:latest
-
-docker push ghcr.io/enrichman/bionic-full-stack-run:latest
-docker push ghcr.io/enrichman/bionic-full-stack-build:latest
-```
-
-```
-pack builder create gitea-builder:maker --config ./test/builders/maker/builder.toml
-```
-
-```
-docker tag gitea-builder:maker ghcr.io/enrichman/gitea-builder:maker
-docker push ghcr.io/enrichman/gitea-builder:maker
-```
-
-
--------
-```
-k3d image import -c epinio-acceptance gitea-builder:maker
-```
-
-```
-epinio app push -p . --name gitea --builder-image gitea-builder:maker
-ERROR: failed to export: get run image top layer SHA: image "registry.epinio.svc.cluster.local:5000/apps/workspace-gitea:1f403efde934f8b1" has no layers
-```
-
-```
-docker tag enrichman/bionic-full-stack-run:latest ghcr.io/enrichman/bionic-full-stack-run:latest
-docker push ghcr.io/enrichman/bionic-full-stack-run:latest
-```
-
-
------
-cache issues
+To package the builder we can use `pack`
 
 ```
 pack builder create ghcr.io/enrichman/gitea-builder:0.0.1 --config ./test/builders/maker/builder.toml
+```
+
+```
 docker push ghcr.io/enrichman/gitea-builder:0.0.1
 ```
+
+## Deploy Gitea
+
+Once that we have everything in place we can push our code **as is**!
+The Gitea app will listen by default on the 3000 port, but instead of defining a different port since the version `1.8.0` we can explicit a different port with the `appListeningPort` chart value
+
+```
+epinio app push -p . --name gitea \
+    --builder-image ghcr.io/enrichman/gitea-builder:0.0.2 \
+    --chart-value appListeningPort=3000
+```
+
+The app will be available, and now we just need to provide the proper database to it.
+
+
+## Issues
+
+During the tests we have faced several issues due to local/remote images, caching, or permissions. To avoid these is better to provide always the full reference of a public repository.
