@@ -2,15 +2,15 @@ One of our lighthouse goal was to deploy a "complex" Go application.
 
 We have choosen [Gitea](https://github.com/go-gitea/gitea), since it has the backend written in Go and a Javascript frontend. It also needs a MySQL database.
 
-The first attempt was just trying to deploying it without any further intervention. The build seemed to be fine, but it was missing completely the frontend actually.
+The first attempt was just trying to deploying it without any further intervention. The build seemed to be fine, but it was missing the frontend completely.
 
 Checking about this in the Paketo Slack channel it seems that the Go buildpack is not supporting javascript frontends.
 
 https://paketobuildpacks.slack.com/archives/CULAS8ACD/p1679324126653309?thread_ts=1679323638.153079&cid=CULAS8ACD
 
-The are advising to use a set of buildpacks to build the frontend and the backend.
+They were advising to use a set of buildpacks to build the frontend and the backend.
 
-To build the application was enough to run a `make` command, so we tried to implement a custom builder with the needed dependency and just a **Make** buildpack.
+To locally build the application is enough running a `make` command, so we tried to implement a custom builder with the needed dependency and just a **Make** buildpack.
 
 ## Make buildpack
 
@@ -35,7 +35,7 @@ mixins = ["build:build-essential"]
 
 ### detect
 
-The `detect` script will be run to see if this buildpack will partecipate to the build. If there is no `Makefile` we fail, because that's the only thing that we need.
+The `detect` script will check if the buildpack will partecipate to the build. If there is no `Makefile` we fail, because that's the only thing that we need.
 
 We also append to the build plan the requirements of this specific buildpack (Node and Go).
 
@@ -76,7 +76,34 @@ EOL
 
 ### build
 
-The `build` script will execute 
+The `build` script will execute the actual build. This will run the `TAGS="bindata" make build` command, and will add to the `launch.toml` file the process that will be executed.
+
+```bash
+#!/usr/bin/env bash
+set -eo pipefail
+
+echo "---> Make buildpack"
+
+# INPUT ARGUMENTS
+platform_dir=$2
+env_dir=${platform_dir}/env
+layers_dir=$1
+plan_path=$3
+
+
+TAGS="bindata" make build
+
+cat >> "${layers_dir}/launch.toml" <<EOL
+[[processes]]
+type = "web"
+command = "./gitea"
+default = true
+EOL
+
+echo "---> Done"
+```
+
+## Builder
 
 The `builder.toml` is this one:
 
@@ -166,4 +193,13 @@ ERROR: failed to export: get run image top layer SHA: image "registry.epinio.svc
 ```
 docker tag enrichman/bionic-full-stack-run:latest ghcr.io/enrichman/bionic-full-stack-run:latest
 docker push ghcr.io/enrichman/bionic-full-stack-run:latest
+```
+
+
+-----
+cache issues
+
+```
+pack builder create ghcr.io/enrichman/gitea-builder:0.0.1 --config ./test/builders/maker/builder.toml
+docker push ghcr.io/enrichman/gitea-builder:0.0.1
 ```
