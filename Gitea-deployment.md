@@ -2,7 +2,7 @@ One of our lighthouse goal was to deploy a "complex" Go application.
 
 We have choosen [Gitea](https://github.com/go-gitea/gitea), since it has the backend written in Go and a Javascript frontend. It also needs a MySQL database.
 
-The first attempt was just trying to deploying it without any further intervention. The build seemed to be fine, but actually it was missing completely the frontend.
+The first attempt was just trying to deploying it without any further intervention. The build seemed to be fine, but it was missing completely the frontend actually.
 
 Checking about this in the Paketo Slack channel it seems that the Go buildpack is not supporting javascript frontends.
 
@@ -10,7 +10,73 @@ https://paketobuildpacks.slack.com/archives/CULAS8ACD/p1679324126653309?thread_t
 
 The are advising to use a set of buildpacks to build the frontend and the backend.
 
-To build the application was enough to run a `make` command, so I tried to implement a custom builder with the needed dependency and just a Make buildpack.
+To build the application was enough to run a `make` command, so we tried to implement a custom builder with the needed dependency and just a **Make** buildpack.
+
+## Make buildpack
+
+A buildpack is made of a `buildpack.toml` with some metadata, and a couple of scripts that will tell if the buildpack needs to be run (the `detect` phase) and what to do during the `build` phase.
+
+### buildpack.toml
+
+This `buildpack.toml` contains some info about the buildpack itself, and with which stack can run. So our buildpack can run with any stack with the `build-essential` package in the build image.
+
+```toml
+api = "0.7"
+
+[buildpack]
+id = "make"
+version = "0.0.1"
+name = "Make Buildpack"
+
+[[stacks]]
+id = "*"
+mixins = ["build:build-essential"]
+```
+
+### detect
+
+The `detect` script will be run to see if this buildpack will partecipate to the build. If there is no `Makefile` we fail, because that's the only thing that we need.
+
+We also append to the build plan the requirements of this specific buildpack (Node and Go).
+
+```bash
+#!/usr/bin/env bash
+set -eo pipefail
+
+# 1. CHECK IF APPLICABLE
+if [[ ! -f Makefile ]]; then
+    echo Makefile not found
+    exit 100
+fi
+
+# 1. GET ARGS
+plan_path=$2
+
+# 2. DECLARE DEPENDENCIES
+cat >> "${plan_path}" <<EOL
+# Buildpack requires this dependency
+#
+# NOTE: Everything aside from 'name' is simply additional information that the providing buildpack can use to resolve
+#       the dependency.
+#
+[[requires]]
+name = "node"
+# version = "*"
+
+[requires.metadata]
+build = true
+
+[[requires]]
+name = "go"
+
+[requires.metadata]
+build = true
+EOL
+```
+
+### build
+
+The `build` script will execute 
 
 The `builder.toml` is this one:
 
