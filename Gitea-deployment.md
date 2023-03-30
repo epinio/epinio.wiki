@@ -40,6 +40,8 @@ docker push ghcr.io/enrichman/bionic-full-stack-run:latest
 
 ## Buildpack
 
+- https://buildpacks.io/docs/concepts/components/buildpack/
+
 A buildpack is made of a `buildpack.toml` with some metadata, and a couple of scripts that will tell if the buildpack needs to be run (the `detect` phase) and what to do during the `build` phase.
 
 ### buildpack.toml
@@ -59,7 +61,7 @@ id = "*"
 mixins = ["build:build-essential"]
 ```
 
-### detect
+### bin/detect
 
 The `detect` script will check if the buildpack will partecipate to the build. If there is no `Makefile` we fail, because that's the only thing that we need.
 
@@ -100,7 +102,7 @@ build = true
 EOL
 ```
 
-### build
+### bin/build
 
 The `build` script will execute the actual build. This will run the `TAGS="bindata" make build` command, and will add to the `launch.toml` file the process that will be executed.
 
@@ -130,6 +132,8 @@ echo "---> Done"
 ```
 
 ## Builder
+
+- https://buildpacks.io/docs/concepts/components/builder/
 
 A builder contains the definition on how the buildpack are going to be executed, and on which stack. Note that we had to fork and use the same stack ID of the Paketo Full Stack because some of the buildpacks that we want to reuse will work only with this stack ([https://github.com/paketo-buildpacks/node-engine/blob/main/buildpack.toml#L29](link)).
 
