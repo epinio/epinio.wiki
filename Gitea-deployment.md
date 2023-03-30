@@ -16,6 +16,8 @@ During our tests we have seen that the Gitea application needs also the `git` pa
 
 ## Stack
 
+- https://buildpacks.io/docs/concepts/components/stack/
+
 After adding the `git` package to the `packages` section in the [https://github.com/paketo-buildpacks/bionic-full-stack/blob/bc381e9905589c2bfad33cee95d05c0f46ae1e57/stack/stack.toml#LL214C3-L214C3]([run.args]) we can build the stack with
 
 ```
@@ -191,6 +193,73 @@ epinio app push -p . --name gitea \
 ```
 
 The app will be available, and now we just need to provide the proper database to it.
+
+### Database
+
+To have a completely working example we need to create a MySQL database, and connect it to Gitea.
+
+So let's create a database
+
+```
+-> % epinio service create mysql-dev mydb
+
+🚢  Creating Service...
+Catalog: mysql-dev
+Service: mydb
+```
+
+and bind it to our application
+```
+-> % epinio service bind mydb gitea
+
+🚢  Binding Service...
+```
+
+Now we can check the secrets from the generated configuration
+```
+-> % epinio configuration show xcca9aa0f19a036fb6389474a7be0-mysql 
+
+🚢  Configuration Details
+Name: xcca9aa0f19a036fb6389474a7be0-mysql
+Namespace: workspace
+
+🚢  
+Created: 2023-03-30 11:08:42 +0200 CEST
+User: 
+Type: service
+Origin: mydb
+Used-By: gitea
+Siblings: 
+
+⚠️  Attention: Migrate bound apps to new access paths
+✔️  
+|      PARAMETER      |   VALUE    |               ACCESS PATH                |
+|---------------------|------------|------------------------------------------|
+| mysql-password      | ikQ5NHqrJR | /configurations/mydb/mysql-password      |
+| mysql-root-password | 8OAlnvWQJT | /configurations/mydb/mysql-root-password |
+```
+and the endpoint from the service
+```
+-> % epinio service show mydb                                     
+
+🚢  Showing Service...
+
+✔️  Details:
+|       KEY       |                                     VALUE                                      |
+|-----------------|--------------------------------------------------------------------------------|
+| Name            | mydb                                                                           |
+| Created         | 2023-03-30 11:08:40 +0200 CEST                                                 |
+| Catalog Service | mysql-dev                                                                      |
+| Version         | 8.0.31                                                                         |
+| Status          | deployed                                                                       |
+| Used-By         | gitea                                                                          |
+| Internal Routes | xcca9aa0f19a036fb6389474a7be0-mysql-headless.workspace.svc.cluster.local:3306, |
+|                 | xcca9aa0f19a036fb6389474a7be0-mysql.workspace.svc.cluster.local:3306           |
+```
+
+The sample MySQL server will create a default `my_database` DB (https://artifacthub.io/packages/helm/bitnami/mysql?modal=values), so we just need to provide all these values in the initial configuration.
+
+Done!
 
 
 ## Issues
