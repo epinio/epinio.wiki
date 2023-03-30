@@ -17,6 +17,13 @@ The goals of this effort are to
 - show how to adapt Paketo buildpacks to your needs
 - train engineering and support on different real-world scenarios
 
+[^1]: | Language | Project |
+      | -------- | ------- |
+      | JavaScript (nodejs) | https://contribute.freecodecamp.org |
+      | Java | https://github.com/google/tsunami-security-scanner |
+      | Python | https://github.com/home-assistant/core |
+      | Ruby (on Rails) | https://www.refinerycms.com |
+      | Go | https://github.com/gin-gonic/gin  |
 
 [^1]: | Language            | Project                                            |
       | ------------------- | -------------------------------------------------- |
