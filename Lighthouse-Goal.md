@@ -25,12 +25,12 @@ The goals of this effort are to
       | Ruby (on Rails) | https://www.refinerycms.com |
       | Go | https://github.com/gin-gonic/gin  |
 
-[^1]: | Language            | Project                                            |
-      | ------------------- | -------------------------------------------------- |
-      | Go                  | https://github.com/go-gitea/gitea                  |
-      | JavaScript (nodejs) | https://contribute.freecodecamp.org                |
-      | Java                | https://github.com/google/tsunami-security-scanner |
-      | Python              | https://github.com/home-assistant/core             |
-      | Ruby (on Rails)     | https://www.refinerycms.com                        |
+| Language            | Project                                            |
+| ------------------- | -------------------------------------------------- |
+| Go                  | https://github.com/go-gitea/gitea                  |
+| JavaScript (nodejs) | https://contribute.freecodecamp.org                |
+| Java                | https://github.com/google/tsunami-security-scanner |
+| Python              | https://github.com/home-assistant/core             |
+| Ruby (on Rails)     | https://www.refinerycms.com                        |
 
-[^2]: https://epinio.io
+https://epinio.io
