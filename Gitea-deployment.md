@@ -1,4 +1,4 @@
-One of our lighthouse goal is to deploy a "complex" Go application.
+One of our lighthouse goals is the deployment of a "complex" Go application.
 
 The chosen application is [Gitea](https://github.com/go-gitea/gitea).
 Its backend is written in Go, and its frontend in Javascript.
