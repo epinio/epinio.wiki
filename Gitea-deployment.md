@@ -148,7 +148,9 @@ echo "---> Done"
 
 A builder defines how the buildpacks are executed, and on which stack.
 
-__Note__ that it was necessary to fork the Paketo Full Stack and use the same stack ID in the fork.
+__Note__ that it was necessary to fork the
+[Paketo Full Stack](https://github.com/paketo-buildpacks/bionic-full-stack)
+and keep using the original stack ID in the fork.
 This is due to some of the buildpacks reused here working only with this
 [stack](https://github.com/paketo-buildpacks/node-engine/blob/main/buildpack.toml#L29).
 
