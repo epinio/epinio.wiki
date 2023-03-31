@@ -1,31 +1,37 @@
 One of our lighthouse goal is to deploy a "complex" Go application.
 
-We have choosen [Gitea](https://github.com/go-gitea/gitea), since it has the backend written in Go and a Javascript frontend. It also needs a MySQL database.
+The chosen application is [Gitea](https://github.com/go-gitea/gitea).
+Its backend is written in Go, and its frontend in Javascript.
+It further needs a MySQL database to hold its state.
 
-The first attempt was just trying to deploying it without any further intervention. The build seemed to be fine, but it was missing the frontend completely.
+The first attempt was just trying to deploying it without any further intervention.
+While the build seemed to be fine, the frontend was completely missing.
 
-Checking about this in the Paketo Slack channel it seems that the Go buildpack is not supporting javascript frontends.
-
-https://paketobuildpacks.slack.com/archives/CULAS8ACD/p1679324126653309?thread_ts=1679323638.153079&cid=CULAS8ACD
+Checking about this in the
+[Paketo Slack channel](https://paketobuildpacks.slack.com/archives/CULAS8ACD/p1679324126653309?thread_ts=1679323638.153079&cid=CULAS8ACD)
+it seems that the Go buildpack is not supporting Javascript frontends.
 
 They were advising to use a set of buildpacks to build the frontend and the backend.
 
-To locally build the application is enough running a `make` command, so we tried to implement a custom builder with the needed dependency and just a "Make" buildpack.
+As running a `make` command  is enough to locally build the application, we tried to implement a custom builder with the needed dependencies and an additional custom "Make Gitea" buildpack.
 
-During our tests we have seen that the Gitea application needs also the `git` package at runtime, so we had to fork the
-[Paketo Full Stack](https://github.com/paketo-buildpacks/bionic-full-stack) and add this package to the Run image.
+As we saw during our tests that the Gitea application needs the `git` package at runtime, it was necessary to fork the
+[Paketo Full Stack](https://github.com/paketo-buildpacks/bionic-full-stack)
+to add this package to the Run image.
 
 ## Stack
 
 - https://buildpacks.io/docs/concepts/components/stack/
 
-After adding the `git` package to the `packages` section in the [https://github.com/paketo-buildpacks/bionic-full-stack/blob/bc381e9905589c2bfad33cee95d05c0f46ae1e57/stack/stack.toml#LL214C3-L214C3]([run.args]) we can build the stack with
+After adding the `git` package to the `packages` section in the
+[run.args block](https://github.com/paketo-buildpacks/bionic-full-stack/blob/bc381e9905589c2bfad33cee95d05c0f46ae1e57/stack/stack.toml#LL214C3-L214C3)
+the stack can be build with
 
 ```
 ./scripts/create.sh
 ```
 
-This will build two OCI images, that we can extract, copy and push
+This will build two OCI images, that can be extracted, copied and pushed to a registry of our choice.
 
 ```
 mkdir build/build && tar -xf build/build.oci -C build/build
@@ -37,17 +43,19 @@ skopeo -v copy oci:build/run docker-daemon:ghcr.io/enrichman/bionic-full-stack-r
 docker push ghcr.io/enrichman/bionic-full-stack-run:latest
 ```
 
-
-
 ## Buildpack
 
 - https://buildpacks.io/docs/concepts/components/buildpack/
 
-A buildpack is made of a `buildpack.toml` with some metadata, and a couple of scripts that will tell if the buildpack needs to be run (the `detect` phase) and what to do during the `build` phase.
+A buildpack is composed of a `buildpack.toml` file with some metadata, and a couple of scripts that
+
+- determine if the buildpack has to be run during the `detect` phase, and
+- what actions to take during the `build` phase. 
 
 ### buildpack.toml
 
-This `buildpack.toml` contains some info about the buildpack itself, and with which stack can run. So our buildpack can run with any stack with the `build-essential` package in the build image.
+The `buildpack.toml` file contains basic information about the buildpack itself, and, importantly, on which stacks it can run on.
+Our buildpack can run on any stack which contains the `build-essential` package in its build image.
 
 ```toml
 api = "0.7"
@@ -64,9 +72,10 @@ mixins = ["build:build-essential"]
 
 ### bin/detect
 
-The `detect` script will check if the buildpack will partecipate to the build. If there is no `Makefile` we fail, because that's the only thing that we need.
+The `detect` script is called to check if the buildpack participates in the build.
+It fails if there is no `Makefile`, because that is the only thing needed.
 
-We also append to the build plan the requirements of this specific buildpack (Node and Go).
+It also appends the requirements of this specific buildpack (Node and Go) to the build plan.
 
 ```bash
 #!/usr/bin/env bash
@@ -85,8 +94,8 @@ plan_path=$2
 cat >> "${plan_path}" <<EOL
 # Buildpack requires this dependency
 #
-# NOTE: Everything aside from 'name' is simply additional information that the providing buildpack can use to resolve
-#       the dependency.
+# NOTE: Everything aside from 'name' is simply additional information
+#       that the providing buildpack can use to resolve the dependency.
 #
 [[requires]]
 name = "node"
@@ -105,7 +114,8 @@ EOL
 
 ### bin/build
 
-The `build` script will execute the actual build. This will run the `TAGS="bindata" make build` command, and will add to the `launch.toml` file the process that will be executed.
+The `build` script is called to execute the actual build steps.
+It runs the `TAGS="bindata" make build` command, and adds the web process to execute to the `launch.toml` file.
 
 ```bash
 #!/usr/bin/env bash
@@ -136,11 +146,17 @@ echo "---> Done"
 
 - https://buildpacks.io/docs/concepts/components/builder/
 
-A builder contains the definition on how the buildpack are going to be executed, and on which stack. Note that we had to fork and use the same stack ID of the Paketo Full Stack because some of the buildpacks that we want to reuse will work only with this stack ([https://github.com/paketo-buildpacks/node-engine/blob/main/buildpack.toml#L29](link)).
+A builder defines how the buildpacks are executed, and on which stack.
 
-The `builder.toml` contains the buildpacks references and their execution order/groups.
+__Note__ that it was necessary to fork the Paketo Full Stack and use the same stack ID in the fork.
+This is due to some of the buildpacks reused here working only with this
+[stack](https://github.com/paketo-buildpacks/node-engine/blob/main/buildpack.toml#L29).
 
-We are using the `node-engine` buildpack that will provide the needed Node dependency, the `go-dist` buildpack that will provide the needed Go dependency, and the custom local `make` buildpack that will run the build executing the `make` command, defining the right launch process
+The `builder.toml` file contains the buildpacks references and their execution order/groups.
+
+The `node-engine` buildpack is reused to handle the Node/Javascript dependency.
+Similarly, the `go-dist` buildpack is reused to handle the Go dependency.
+The `make` buildpack is the custom one created above, handling the specifics of Gitea.
 
 ```toml
 [[buildpacks]]
@@ -176,7 +192,7 @@ build-image = "ghcr.io/enrichman/bionic-full-stack-build:latest"
 run-image = "ghcr.io/enrichman/bionic-full-stack-run:latest"
 ```
 
-To package the builder we can use `pack`
+Packaging the builder is done with `pack`:
 
 ```
 pack builder create ghcr.io/enrichman/gitea-builder:0.0.1 --config ./test/builders/maker/builder.toml
@@ -188,8 +204,9 @@ docker push ghcr.io/enrichman/gitea-builder:0.0.1
 
 ## Deploy Gitea
 
-Once that we have everything in place we can push our code **as is**!
-The Gitea app will listen by default on the 3000 port, but instead of defining a different port since the version `1.8.0` we can explicit a different port with the `appListeningPort` chart value
+With the custom builder in place it is now possible to push the gitea sources __as they are__.
+
+As the Gitea application listens on the non-standard port `3000` (and cannot be configured to use anoter) use Epinio 1.8.0+ features (the chart value `appListeningPort`) to declare this to Epinio as well.
 
 ```
 epinio app push -p . --name gitea \
@@ -197,13 +214,13 @@ epinio app push -p . --name gitea \
     --chart-value appListeningPort=3000
 ```
 
-The app will be available, and now we just need to provide the proper database to it.
+With the application now available and running it is now the time to provide the proper state database to it.
 
 ### Database
 
-To have a completely working example we need to create a MySQL database, and connect it to Gitea.
+To have a completely working example it is necessary to create a MySQL database, and connect it to Gitea.
 
-So let's create a database
+#### Creation
 
 ```
 -> % epinio service create mysql-dev mydb
@@ -213,14 +230,17 @@ Catalog: mysql-dev
 Service: mydb
 ```
 
-and bind it to our application
+#### Binding
+
 ```
 -> % epinio service bind mydb gitea
 
 🚢  Binding Service...
 ```
 
-Now we can check the secrets from the generated configuration
+#### Connection
+
+Check the secrets from the generated configuration
 ```
 -> % epinio configuration show xcca9aa0f19a036fb6389474a7be0-mysql 
 
@@ -243,7 +263,9 @@ Siblings:
 | mysql-password      | ikQ5NHqrJR | /configurations/mydb/mysql-password      |
 | mysql-root-password | 8OAlnvWQJT | /configurations/mydb/mysql-root-password |
 ```
+
 and the endpoint from the service
+
 ```
 -> % epinio service show mydb                                     
 
@@ -262,11 +284,11 @@ and the endpoint from the service
 |                 | xcca9aa0f19a036fb6389474a7be0-mysql.workspace.svc.cluster.local:3306           |
 ```
 
-The sample MySQL server will create a default `my_database` DB (https://artifacthub.io/packages/helm/bitnami/mysql?modal=values), so we just need to provide all these values in the initial configuration.
-
-Done!
-
+As sample MySQL server creates a default `my_database` schema
+(See https://artifacthub.io/packages/helm/bitnami/mysql?modal=values),
+providing all these values in the initial Gitea configuration completes the connection.
 
 ## Issues
 
-During the tests we have faced several issues due to local/remote images, caching, or permissions. To avoid these is better to provide always the full reference of a public repository.
+During the tests we have faced several issues due to local/remote images, caching, or permissions.
+To avoid these it is best to always provide the full reference of a public repository.
