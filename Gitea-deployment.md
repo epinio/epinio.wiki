@@ -9,7 +9,7 @@ While the build seemed to be fine, the frontend was completely missing.
 
 Checking about this in the
 [Paketo Slack channel](https://paketobuildpacks.slack.com/archives/CULAS8ACD/p1679324126653309?thread_ts=1679323638.153079&cid=CULAS8ACD)
-it seems that the Go buildpack is not supporting Javascript frontends.
+it seems that the Go buildpack does not support Javascript frontends.
 
 They were advising to use a set of buildpacks to build the frontend and the backend.
 
