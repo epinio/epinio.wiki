@@ -25,7 +25,7 @@ to add this package to the Run image.
 
 After adding the `git` package to the `packages` section in the
 [run.args block](https://github.com/paketo-buildpacks/bionic-full-stack/blob/bc381e9905589c2bfad33cee95d05c0f46ae1e57/stack/stack.toml#LL214C3-L214C3)
-the stack can be build with
+of the `stack.toml` file the stack can be build with
 
 ```
 ./scripts/create.sh
