@@ -208,7 +208,7 @@ docker push ghcr.io/enrichman/gitea-builder:0.0.1
 
 With the custom builder in place it is now possible to push the gitea sources __as they are__.
 
-As the Gitea application listens on the non-standard port `3000` (and cannot be configured to use anoter) use Epinio 1.8.0+ features (the chart value `appListeningPort`) to declare this to Epinio as well.
+As the Gitea application listens on the non-standard port `3000` (and cannot be configured to use another) use Epinio 1.8.0+ features (the chart value `appListeningPort`) to declare this to Epinio as well.
 
 ```
 epinio app push -p . --name gitea \
