@@ -1,4 +1,4 @@
-One of our lighthouse goal was to deploy a "complex" Go application.
+One of our lighthouse goal is to deploy a "complex" Go application.
 
 We have choosen [Gitea](https://github.com/go-gitea/gitea), since it has the backend written in Go and a Javascript frontend. It also needs a MySQL database.
 
@@ -12,7 +12,8 @@ They were advising to use a set of buildpacks to build the frontend and the back
 
 To locally build the application is enough running a `make` command, so we tried to implement a custom builder with the needed dependency and just a "Make" buildpack.
 
-During our tests we have seen that the Gitea application needs also the `git` package at runtime, so we had to fork the [https://github.com/paketo-buildpacks/bionic-full-stack](Paketo Full Stack) and add this package to the Run image.
+During our tests we have seen that the Gitea application needs also the `git` package at runtime, so we had to fork the
+[Paketo Full Stack](https://github.com/paketo-buildpacks/bionic-full-stack) and add this package to the Run image.
 
 ## Stack
 
